@@ -2,6 +2,8 @@
 
 [English](../README.md) | **简体中文** | [日本語](./README.ja.md)
 
+[![在线预览](https://img.shields.io/badge/Live_Demo-Bocchi_Preview-fc67a7?style=for-the-badge)](https://4678546.github.io/bocci-template/demo/preview.html?lang=zh-CN)
+
 基于《孤独摇滚！》**后藤一里（小孤独 / Bocchi）**特征色与 `bocchi-template` 杂志视觉风格打造的高帧率 UI 主题与动效库。
 
 > **TypeScript & 现代主流开发规范声明**

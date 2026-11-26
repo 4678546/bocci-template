@@ -2,6 +2,8 @@
 
 **English** | [简体中文](./doc/README.zh-CN.md) | [日本語](./doc/README.ja.md)
 
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Bocchi_Preview-fc67a7?style=for-the-badge)](https://4678546.github.io/bocci-template/demo/preview.html)
+
 A high-FPS UI theme & GPU motion kit inspired by **Gotoh Hitori (Bocchi the Rock!)** and the `bocchi-template` magazine visual style.
 
 > **TypeScript & Modern Mainstream Development**
