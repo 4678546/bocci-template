@@ -1,0 +1,151 @@
+/* === Pure GPU Keyframes & View Transitions === */
+@keyframes bocchiGuideDraw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes bocchiTextWipe {
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes bocchiPinkSlideIn {
+  from {
+    opacity: 0;
+    transform: translate3d(-48px, 36px, 0) skewX(-6deg);
+  }
+  to {
+    opacity: 0.24;
+    transform: translate3d(0, 0, 0) skewX(-6deg);
+  }
+}
+
+@keyframes bocchiCharEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(-36px, 28px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes bocchiCharFloat {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+@keyframes bocchiOrbFloat {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(24px, -20px, 0) scale(1.06);
+  }
+}
+
+@keyframes bocchiShardFloat {
+  from {
+    transform: rotate(20deg) translate3d(0, 0, 0);
+  }
+  to {
+    transform: rotate(34deg) translate3d(0, -18px, 0);
+  }
+}
+
+@keyframes bocchiLoadingFrames {
+  from {
+    background-position-x: 0%;
+  }
+  to {
+    background-position-x: 100%;
+  }
+}
+
+@keyframes bocchiTapPulse {
+  0%,
+  100% {
+    opacity: 0.65;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes bocchiCornerFloat {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, -8px, 0);
+  }
+}
+
+@keyframes bocchiViewFadeIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes bocchiViewSlideUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes bocchiViewSlideDown {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes bocchiSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.bocchi-view-fade {
+  animation: bocchiViewFadeIn 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bocchi-view-slide-up {
+  animation: bocchiViewSlideUp 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bocchi-view-slide-down {
+  animation: bocchiViewSlideDown 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bocchi-view-fade,
+  .bocchi-view-slide-up,
+  .bocchi-view-slide-down {
+    animation: none !important;
+  }
+}

@@ -1,0 +1,96 @@
+/* === Optional Element Plus Dark Bocchi Pink Theme === */
+:root {
+  --el-color-primary: #fc67a7;
+  --el-color-primary-light-3: #fd85b9;
+  --el-color-primary-light-5: #fd9ec7;
+  --el-color-primary-light-7: #feb9d7;
+  --el-color-primary-light-8: #fed0e4;
+  --el-color-primary-light-9: rgba(252, 103, 167, 0.16);
+  --el-color-primary-dark-2: #e04d8c;
+
+  --el-bg-color: #130c2a;
+  --el-bg-color-page: #07021c;
+  --el-bg-color-overlay: #181036;
+  --el-text-color-primary: #f8fafc;
+  --el-text-color-regular: #e2e8f0;
+  --el-text-color-secondary: #cbd5e1;
+  --el-text-color-placeholder: #94a3b8;
+  --el-text-color-disabled: #64748b;
+
+  --el-border-color: rgba(252, 103, 167, 0.25);
+  --el-border-color-light: rgba(255, 255, 255, 0.12);
+  --el-border-color-lighter: rgba(255, 255, 255, 0.08);
+  --el-border-color-extra-light: rgba(255, 255, 255, 0.05);
+
+  --el-fill-color: rgba(36, 25, 68, 0.85);
+  --el-fill-color-light: rgba(29, 20, 58, 0.75);
+  --el-fill-color-lighter: rgba(255, 255, 255, 0.05);
+  --el-fill-color-blank: rgba(19, 12, 42, 0.72);
+  --el-mask-color: rgba(7, 2, 28, 0.78);
+}
+
+.el-dialog {
+  background: var(--bocchi-bg-overlay) !important;
+  border: 1px solid var(--bocchi-border-strong) !important;
+  border-radius: var(--bocchi-radius-bento) !important;
+  box-shadow: 0 24px 64px rgba(4, 1, 16, 0.72), 0 0 32px rgba(252, 103, 167, 0.14) !important;
+  overflow: hidden;
+}
+
+.el-dialog__title,
+.el-drawer__header {
+  font-weight: 700;
+  color: var(--bocchi-text-primary) !important;
+}
+
+.el-drawer {
+  background: var(--bocchi-bg-overlay) !important;
+  border-left: 1px solid var(--bocchi-border) !important;
+}
+
+.el-popper.is-light,
+.el-dropdown__popper.el-popper,
+.el-select__popper.el-popper {
+  background: var(--bocchi-bg-overlay) !important;
+  border: 1px solid var(--bocchi-border) !important;
+  box-shadow: 0 14px 36px rgba(4, 1, 16, 0.68) !important;
+}
+
+.el-popper.is-light .el-popper__arrow::before {
+  background: var(--bocchi-bg-overlay) !important;
+  border-color: var(--bocchi-border) !important;
+}
+
+.el-input__wrapper,
+.el-textarea__inner,
+.el-select__wrapper {
+  background-color: rgba(13, 8, 30, 0.72) !important;
+  box-shadow: 0 0 0 1px rgba(252, 103, 167, 0.24) inset !important;
+  color: var(--bocchi-text-primary) !important;
+}
+
+.el-input__wrapper.is-focus,
+.el-textarea__inner:focus,
+.el-select__wrapper.is-focused {
+  box-shadow: 0 0 0 1px var(--bocchi-primary) inset, 0 0 12px rgba(252, 103, 167, 0.2) !important;
+}
+
+.el-button--primary:not(.is-plain):not(.is-link):not(.is-text) {
+  background: var(--bocchi-primary-gradient) !important;
+  border-color: transparent !important;
+  color: #ffffff !important;
+  font-weight: 600;
+  box-shadow: 0 4px 16px rgba(252, 103, 167, 0.32);
+}
+
+.el-button--default:not(.is-link):not(.is-text) {
+  background: rgba(36, 25, 68, 0.76);
+  border-color: var(--bocchi-border);
+  color: var(--bocchi-text-regular);
+}
+
+.el-button--default:not(.is-link):not(.is-text):hover {
+  background: var(--bocchi-primary-soft);
+  border-color: var(--bocchi-primary);
+  color: var(--bocchi-primary-text);
+}

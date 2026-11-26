@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bocchi Misayos UI — Framework-Agnostic Theme & Motion Preview</title>
+  <link rel="stylesheet" href="../src/styles/tokens.css" />
+  <link rel="stylesheet" href="../src/styles/animations.css" />
+  <link rel="stylesheet" href="../src/styles/components.css" />
+  <link rel="stylesheet" href="../src/styles/splash.css" />
+  <link rel="stylesheet" href="../src/styles/login-stage.css" />
+  <style>
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: #0c081a;
+      color: #f8fafc;
+    }
+    .demo-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .demo-orb {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      background: var(--bocchi-primary-gradient);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 20px;
+      box-shadow: 0 6px 18px rgba(252, 103, 167, 0.38);
+    }
+    .demo-title {
+      margin: 0 0 6px;
+      font-size: 21px;
+      font-weight: 800;
+    }
+    .demo-sub {
+      margin: 0 0 16px;
+      font-size: 13px;
+      color: var(--bocchi-text-secondary);
+      line-height: 1.55;
+    }
+    .demo-swatches {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .demo-swatch {
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: #0c081a;
+    }
+    .demo-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .bocchi-lang-switch {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px;
+      border-radius: 999px;
+      border: 1px solid rgba(252, 103, 167, 0.28);
+      background: rgba(22, 14, 44, 0.9);
+      box-shadow: 0 4px 14px rgba(5, 2, 18, 0.36);
+    }
+    .bocchi-lang-btn {
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background-color 0.16s ease, color 0.16s ease;
+    }
+    .bocchi-lang-btn:hover {
+      color: #ffd0e4;
+    }
+    .bocchi-lang-btn.active {
+      background: linear-gradient(135deg, #fc67a7, #ff85b3);
+      color: #0c081a;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage" class="bocchi-login-page">
+    <div id="bgLayer" class="bocchi-bg-layer" aria-hidden="true">
+      <div class="bocchi-blinds"></div>
+      <div class="bocchi-guide-lines"></div>
+      <svg class="bocchi-svg-guides" viewBox="0 0 1440 900" preserveAspectRatio="none">
+        <line class="bocchi-guide-stroke line-1" x1="80" y1="0" x2="80" y2="900" />
+        <line class="bocchi-guide-stroke line-2" x1="0" y1="150" x2="1440" y2="150" />
+        <line class="bocchi-guide-stroke line-3" x1="0" y1="760" x2="1440" y2="760" />
+      </svg>
+      <span class="bocchi-orb orb-1"></span>
+      <span class="bocchi-orb orb-2"></span>
+      <span class="bocchi-shard shard-1"></span>
+      <span class="bocchi-shard shard-2"></span>
+      <div class="bocchi-bg-typography">
+        <span class="bocchi-typo-line line-a">BOCCHI</span>
+        <span class="bocchi-typo-line line-b">THE ROCK!</span>
+        <span class="bocchi-typo-line line-c">STARRY</span>
+      </div>
+    </div>
+
+    <div id="artWrap" class="bocchi-magazine-art-wrap is-showcase" aria-hidden="true">
+      <div id="pinkBackdrop" class="bocchi-pink-backdrop"></div>
+      <div id="charLayer" class="bocchi-character-layer">
+        <div class="bocchi-character-shadow"></div>
+        <img
+          id="charImg"
+          src="../public/bocchi/bocchi.png"
+          alt="Gotoh Hitori"
+          class="bocchi-character-img"
+          decoding="async"
+        />
+      </div>
+    </div>
+
+    <div class="bocchi-top-controls">
+      <div class="bocchi-lang-switch" role="group" aria-label="Language">
+        <button type="button" class="bocchi-lang-btn active" data-lang="en">EN</button>
+        <button type="button" class="bocchi-lang-btn" data-lang="zh-CN">中文</button>
+        <button type="button" class="bocchi-lang-btn" data-lang="ja-JP">日本語</button>
+      </div>
+      <button id="replayBtn" type="button" class="bocchi-ctrl-pill" data-i18n="replayIntro">Replay Intro</button>
+      <button id="toggleBtn" type="button" class="bocchi-ctrl-pill active">Show Card</button>
+    </div>
+
+    <div class="bocchi-login-shell">
+      <div id="loginCard" class="bocchi-login-card is-hidden">
+        <div class="demo-header">
+          <div class="demo-orb">B</div>
+          <div>
+            <div style="display:flex;align-items:center;gap:7px;">
+              <strong>Bocchi Misayos UI</strong>
+              <span class="bocchi-hair-cubes">
+                <span class="cube-yellow"></span>
+                <span class="cube-blue"></span>
+              </span>
+            </div>
+            <div style="font-size:11.5px;color:var(--bocchi-text-secondary);" data-i18n="brandSub">Framework-Agnostic TS &amp; CSS</div>
+          </div>
+        </div>
+        <h1 class="demo-title" data-i18n="stageTitle">Kessoku Band Theme</h1>
+        <p class="demo-sub" data-i18n="stageSubtitle">
+          Pure CSS primitives + zero-dep TypeScript GPU parallax &amp; stage controllers.
+        </p>
+        <div class="demo-swatches">
+          <div class="demo-swatch" style="background:#fc67a7;" data-i18n="memberBocchi">Bocchi</div>
+          <div class="demo-swatch" style="background:#facc15;" data-i18n="memberNijika">Nijika</div>
+          <div class="demo-swatch" style="background:#38bdf8;" data-i18n="memberRyo">Ryo</div>
+          <div class="demo-swatch" style="background:#fb7185;" data-i18n="memberKita">Kita</div>
+        </div>
+        <div class="demo-form">
+          <input class="bocchi-input" type="text" placeholder="Username (e.g. gotoh_hitori)" data-i18n-placeholder="usernamePlaceholder" />
+          <button type="button" class="bocchi-btn bocchi-btn-primary" data-i18n="toggleShowcase" onclick="document.getElementById('toggleBtn').click()">
+            Toggle Showcase Mode
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const stage = document.getElementById('stage')
+    const artWrap = document.getElementById('artWrap')
+    const pinkBackdrop = document.getElementById('pinkBackdrop')
+    const charLayer = document.getElementById('charLayer')
+    const loginCard = document.getElementById('loginCard')
+    const toggleBtn = document.getElementById('toggleBtn')
+    const replayBtn = document.getElementById('replayBtn')
+
+    const I18N = {
+      en: {
+        pageTitle: 'Bocchi Misayos UI — Framework-Agnostic Theme & Motion Preview',
+        brandSub: 'Framework-Agnostic TS & CSS',
+        stageTitle: 'Kessoku Band Theme',
+        stageSubtitle: 'Pure CSS primitives + zero-dep TypeScript GPU parallax & stage controllers.',
+        usernamePlaceholder: 'Username (e.g. gotoh_hitori)',
+        toggleShowcase: 'Toggle Showcase Mode',
+        replayIntro: 'Replay Intro',
+        showCard: 'Show Card',
+        hideCard: 'Hide Card',
+        memberBocchi: 'Bocchi',
+        memberNijika: 'Nijika',
+        memberRyo: 'Ryo',
+        memberKita: 'Kita'
+      },
+      'zh-CN': {
+        pageTitle: 'Bocchi Misayos UI — 框架无关主题与高帧率动效预览',
+        brandSub: '框架无关 TS & CSS',
+        stageTitle: '结束乐队主题',
+        stageSubtitle: '纯 CSS 视觉原语 + 零依赖 TypeScript GPU 视差与舞台控制器。',
+        usernamePlaceholder: '用户名（如 gotoh_hitori）',
+        toggleShowcase: '切换壁纸欣赏模式',
+        replayIntro: '重放开场',
+        showCard: '显示卡片',
+        hideCard: '隐藏卡片',
+        memberBocchi: '波奇',
+        memberNijika: '虹夏',
+        memberRyo: '凉',
+        memberKita: '喜多'
+      },
+      'ja-JP': {
+        pageTitle: 'Bocchi Misayos UI — フレームワーク非依存テーマ＆モーションプレビュー',
+        brandSub: 'フレームワーク非依存 TS & CSS',
+        stageTitle: '結束バンド テーマ',
+        stageSubtitle: '純粋 CSS プリミティブ + ゼロ依存 TypeScript GPU パララックス＆ステージ制御。',
+        usernamePlaceholder: 'ユーザー名（例: gotoh_hitori）',
+        toggleShowcase: 'ショーケース切替',
+        replayIntro: 'イントロ再生',
+        showCard: 'カード表示',
+        hideCard: 'カード非表示',
+        memberBocchi: 'ぼっち',
+        memberNijika: '虹夏',
+        memberRyo: 'リョウ',
+        memberKita: '喜多'
+      }
+    }
+
+    function resolveLocale(raw) {
+      const s = (raw || '').trim().toLowerCase()
+      if (s.startsWith('zh')) return 'zh-CN'
+      if (s.startsWith('ja') || s.startsWith('jp')) return 'ja-JP'
+      return 'en'
+    }
+
+    let currentLang = 'en'
+    try {
+      const qLang = new URLSearchParams(window.location.search).get('lang')
+      const savedLang = window.localStorage.getItem('bocchi_ui_preview_lang')
+      currentLang = resolveLocale(qLang || savedLang || 'en')
+    } catch {
+      currentLang = 'en'
+    }
+
+    let cardHidden = true
+    let autoTimer = null
+    let targetX = 0, targetY = 0, curX = 0, curY = 0, rafId = null
+    let w = window.innerWidth || 1, h = window.innerHeight || 1
+
+    function applyLocale(lang) {
+      currentLang = resolveLocale(lang)
+      const dict = I18N[currentLang]
+      document.documentElement.lang = currentLang
+      document.title = dict.pageTitle
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n')
+        if (key && dict[key]) el.textContent = dict[key]
+      })
+      document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+        const key = el.getAttribute('data-i18n-placeholder')
+        if (key && dict[key]) el.setAttribute('placeholder', dict[key])
+      })
+      document.querySelectorAll('.bocchi-lang-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.getAttribute('data-lang') === currentLang)
+      })
+      toggleBtn.textContent = cardHidden ? dict.showCard : dict.hideCard
+    }
+
+    document.querySelectorAll('.bocchi-lang-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const next = btn.getAttribute('data-lang') || 'en'
+        applyLocale(next)
+        try {
+          window.localStorage.setItem('bocchi_ui_preview_lang', currentLang)
+        } catch {
+          // Ignore restricted storage
+        }
+      })
+    })
+
+    function setCardHidden(next) {
+      cardHidden = next
+      const dict = I18N[currentLang]
+      loginCard.classList.toggle('is-hidden', next)
+      artWrap.classList.toggle('is-showcase', next)
+      toggleBtn.classList.toggle('active', next)
+      toggleBtn.textContent = next ? dict.showCard : dict.hideCard
+    }
+
+    applyLocale(currentLang)
+
+    function scheduleAutoReveal() {
+      if (autoTimer) clearTimeout(autoTimer)
+      autoTimer = setTimeout(() => setCardHidden(false), 1050)
+    }
+
+    function step() {
+      curX += (targetX - curX) * 0.12
+      curY += (targetY - curY) * 0.12
+      pinkBackdrop.style.transform = `translate3d(${(curX * -10).toFixed(2)}px, ${(curY * -8).toFixed(2)}px, 0) skewX(-6deg)`
+      charLayer.style.transform = `translate3d(${(curX * -22).toFixed(2)}px, ${(curY * -14).toFixed(2)}px, 0)`
+      if (Math.abs(targetX - curX) < 0.001 && Math.abs(targetY - curY) < 0.001) {
+        rafId = null
+        return
+      }
+      rafId = requestAnimationFrame(step)
+    }
+
+    window.addEventListener('resize', () => {
+      w = stage.clientWidth || window.innerWidth || 1
+      h = stage.clientHeight || window.innerHeight || 1
+    }, { passive: true })
+
+    stage.addEventListener('mousemove', (e) => {
+      targetX = Math.max(-1, Math.min(1, (e.clientX / w - 0.5) * 2))
+      targetY = Math.max(-1, Math.min(1, (e.clientY / h - 0.5) * 2))
+      if (rafId === null) rafId = requestAnimationFrame(step)
+    })
+
+    stage.addEventListener('mouseleave', () => {
+      targetX = 0
+      targetY = 0
+      if (rafId === null) rafId = requestAnimationFrame(step)
+    })
+
+    toggleBtn.addEventListener('click', () => {
+      if (autoTimer) clearTimeout(autoTimer)
+      setCardHidden(!cardHidden)
+    })
+
+    replayBtn.addEventListener('click', () => {
+      setCardHidden(true)
+      const bg = document.getElementById('bgLayer')
+      for (const el of [bg, artWrap]) {
+        if (!el) continue
+        el.style.display = 'none'
+        void el.offsetHeight
+        el.style.display = ''
+      }
+      scheduleAutoReveal()
+    })
+
+    const charImg = document.getElementById('charImg')
+    if (charImg) {
+      const fallbackSources = [
+        '../../frontend/public/bocchi/bocchi.png',
+        'https://raw.githubusercontent.com/baier233/bocchi-template-1.21.5/main/common/src/main/resources/assets/minecraft/client/textures/bocchi.png'
+      ]
+      let fallbackIdx = -1
+      const tryNextFallback = () => {
+        fallbackIdx += 1
+        if (fallbackIdx < fallbackSources.length) {
+          charImg.src = fallbackSources[fallbackIdx]
+        } else {
+          charImg.style.display = 'none'
+        }
+      }
+      charImg.addEventListener('load', () => {
+        charImg.style.display = ''
+      })
+      charImg.addEventListener('error', tryNextFallback)
+      if (charImg.complete && charImg.naturalWidth === 0) {
+        tryNextFallback()
+      }
+    }
+
+    const forcedState = new URLSearchParams(window.location.search).get('state')
+    if (forcedState === 'card') {
+      setCardHidden(false)
+    } else if (forcedState === 'showcase') {
+      setCardHidden(true)
+    } else {
+      scheduleAutoReveal()
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,121 @@
+:root {
+  /* === Gotoh Hitori (Bocchi Misayos) Signature Palette === */
+  --bocchi-bg-app: #0c081a;
+  --bocchi-bg-gradient: linear-gradient(155deg, #0c081a 0%, #1c1232 46%, #3a1d40 82%, #522d4c 100%);
+  --bocchi-bg-rail: rgba(12, 8, 26, 0.88);
+  --bocchi-bg-surface: rgba(22, 14, 44, 0.82);
+  --bocchi-bg-subtle: rgba(33, 22, 62, 0.76);
+  --bocchi-bg-muted: rgba(50, 34, 82, 0.72);
+  --bocchi-bg-overlay: rgba(24, 15, 50, 0.96);
+
+  --bocchi-border: rgba(252, 103, 167, 0.24);
+  --bocchi-border-strong: rgba(252, 103, 167, 0.48);
+  --bocchi-border-subtle: rgba(255, 255, 255, 0.09);
+
+  --bocchi-text-primary: #f8fafc;
+  --bocchi-text-regular: #e2e8f0;
+  --bocchi-text-secondary: #cbd5e1;
+  --bocchi-text-muted: #94a3b8;
+
+  /* Bocchi Pink & Bangs Hair-Cube Tokens */
+  --bocchi-primary: #fc67a7;
+  --bocchi-primary-hover: #ff85b3;
+  --bocchi-primary-light: #fba0be;
+  --bocchi-primary-soft: rgba(252, 103, 167, 0.16);
+  --bocchi-primary-text: #ffd0e4;
+  --bocchi-primary-gradient: linear-gradient(135deg, #fc67a7 0%, #ff85b3 100%);
+  --bocchi-accent-violet: #a855f7;
+  --bocchi-cube-yellow: #facc15;
+  --bocchi-cube-blue: #38bdf8;
+
+  /* Kessoku Band 4-Color Semantic Tokens */
+  --bocchi-success-soft: rgba(16, 185, 129, 0.16);
+  --bocchi-success-border: rgba(52, 211, 153, 0.35);
+  --bocchi-success-text: #6ee7b7;
+  --bocchi-warning-soft: rgba(250, 204, 21, 0.15);
+  --bocchi-warning-border: rgba(250, 204, 21, 0.36);
+  --bocchi-warning-text: #fde047;
+  --bocchi-danger-soft: rgba(251, 113, 133, 0.18);
+  --bocchi-danger-border: rgba(251, 113, 133, 0.38);
+  --bocchi-danger-text: #fda4af;
+  --bocchi-info-soft: rgba(56, 189, 248, 0.16);
+  --bocchi-info-border: rgba(56, 189, 248, 0.36);
+  --bocchi-info-text: #7dd3fc;
+
+  --bocchi-status-healthy: #34d399;
+  --bocchi-status-warning: #facc15;
+  --bocchi-status-danger: #fb7185;
+
+  /* Chart Theme Tokens */
+  --bocchi-chart-axis-line: rgba(252, 103, 167, 0.3);
+  --bocchi-chart-axis-label: #cbd5e1;
+  --bocchi-chart-axis-label-muted: #94a3b8;
+  --bocchi-chart-split-line: rgba(255, 255, 255, 0.08);
+  --bocchi-chart-l1: #34d399;
+  --bocchi-chart-l2: #38bdf8;
+  --bocchi-chart-retrieve: #facc15;
+  --bocchi-chart-rag: #fc67a7;
+
+  /* Radii, Shadows & Background Art Slot */
+  --bocchi-radius-bento: 20px;
+  --bocchi-radius-card: 14px;
+  --bocchi-radius-pill: 999px;
+  --bocchi-shadow-bento: 0 12px 32px rgba(5, 2, 18, 0.45), 0 0 0 1px rgba(252, 103, 167, 0.08);
+  --bocchi-shadow-glow: 0 8px 26px rgba(252, 103, 167, 0.24);
+  --bocchi-bg-art: none;
+
+  --bocchi-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Hiragino Kaku Gothic ProN", sans-serif;
+  --bocchi-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(252, 103, 167, 0.35);
+  border-radius: var(--bocchi-radius-pill);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(252, 103, 167, 0.62);
+}
+
+/* Signature Yellow + Blue Hair-Cube Badge */
+.bocchi-hair-cubes {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.bocchi-hair-cubes .cube-yellow,
+.bocchi-hair-cubes .cube-blue {
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  display: inline-block;
+}
+
+.bocchi-hair-cubes .cube-yellow {
+  background: var(--bocchi-cube-yellow);
+  box-shadow: 0 0 6px rgba(250, 204, 21, 0.55);
+}
+
+.bocchi-hair-cubes .cube-blue {
+  background: var(--bocchi-cube-blue);
+  box-shadow: 0 0 6px rgba(56, 189, 248, 0.55);
+}
