@@ -15,7 +15,7 @@
 
 ![Bocchi Misayos UI 实机预览截图](./assets/image.jpg)
 
-> 可直接双击 [demo/preview.html](../demo/preview.html)（`file://`）体验免构建交互预览。
+> 在线预览内置**杂志人物舞台**（`?scene=stage`）、**48° 百叶窗工作台与全量组件画廊**（[`?scene=shell`](https://4678546.github.io/bocci-template/demo/preview.html?lang=zh-CN&scene=shell)）及**开屏幕布动效**；也可本地直接双击 [demo/preview.html](../demo/preview.html)（`file://`）免构建体验。
 
 ---
 

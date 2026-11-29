@@ -15,7 +15,7 @@ A high-FPS UI theme & GPU motion kit inspired by **Gotoh Hitori (Bocchi the Rock
 
 ![Bocchi Misayos UI Live Preview](./doc/assets/image.jpg)
 
-> Double-click [demo/preview.html](./demo/preview.html) directly (`file://`) for an interactive zero-build preview.
+> Interactive live gallery includes **Magazine Login Stage** (`?scene=stage`), **48° Blinds App Shell & UI Primitives** ([`?scene=shell`](https://4678546.github.io/bocci-template/demo/preview.html?scene=shell)), and **Opening Splash Curtain**, or double-click [demo/preview.html](./demo/preview.html) locally (`file://`) for zero-build preview.
 
 ---
 

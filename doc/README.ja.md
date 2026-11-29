@@ -15,7 +15,7 @@
 
 ![Bocchi Misayos UI プレビュー画面](./assets/image.jpg)
 
-> [demo/preview.html](../demo/preview.html) を直接ダブルクリック（`file://`）してビルド不要でインタラクティブプレビューを確認できます。
+> ライブプレビューでは **雑誌風ログインステージ**（`?scene=stage`）、**48° ブラインド App Shell＆UI ギャラリー**（[`?scene=shell`](https://4678546.github.io/bocci-template/demo/preview.html?lang=ja-JP&scene=shell)）、**オープニング幕アニメーション** を切り替え可能。ローカルで [demo/preview.html](../demo/preview.html) を直接ダブルクリック（`file://`）しても動作します。
 
 ---
 
