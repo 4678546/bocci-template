@@ -4,6 +4,7 @@ on:
   push:
     tags:
       - 'v*.*.*'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -36,4 +37,5 @@ jobs:
             echo "NPM_TOKEN secret is not set; skipping npm publish (build verified)."
             exit 0
           fi
+          echo "Publishing commit $(git rev-parse --short HEAD) with repo=$(node -p "require('./package.json').repository?.url")"
           npm publish --provenance --access public
