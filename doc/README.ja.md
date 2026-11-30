@@ -3,6 +3,9 @@
 [English](../README.md) | [简体中文](./README.zh-CN.md) | **日本語**
 
 [![ライブデモ](https://img.shields.io/badge/Live_Demo-Bocchi_Preview-fc67a7?style=for-the-badge)](https://4678546.github.io/bocci-template/demo/preview.html?lang=ja-JP)
+[![npm version](https://img.shields.io/npm/v/bocchi-misayos-ui?style=for-the-badge&color=38bdf8)](https://www.npmjs.com/package/bocchi-misayos-ui)
+[![CI](https://img.shields.io/github/actions/workflow/status/4678546/bocci-template/ci.yml?branch=main&style=for-the-badge&label=CI)](https://github.com/4678546/bocci-template/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-facc15?style=for-the-badge)](../LICENSE)
 
 『ぼっち・ざ・ろっく！』の**後藤ひとり（ぼっちちゃん）**の象徴カラーと `bocchi-template` の雑誌風ビジュアルに着想を得た、高フレームレート UI テーマ＆モーションライブラリです。
 
