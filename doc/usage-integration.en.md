@@ -127,9 +127,11 @@ import { BocchiSplashCurtain, BocchiLoginStage, BocchiHairCubes } from 'bocchi-m
 
 ## 4. Asset Sync, Local Preview & Acknowledgments
 
-Fetch the character & loading sprite textures into your static public directory:
+Fetch the character & loading sprite textures into your static public directory (via built-in CLI or local script):
 
 ```bash
+npx bocchi-sync-assets ./public/bocchi
+# or inside this repo:
 node scripts/sync-bocchi-assets.mjs ./public/bocchi
 ```
 

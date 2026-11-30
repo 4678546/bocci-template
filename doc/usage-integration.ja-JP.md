@@ -127,9 +127,11 @@ import { BocchiSplashCurtain, BocchiLoginStage, BocchiHairCubes } from 'bocchi-m
 
 ## 4. 素材同期、ローカルプレビュー＆謝辞
 
-以下のコマンドで立ち絵およびローディングスプライトをローカルへ取得できます：
+同梱 CLI（またはリポジトリ内スクリプト）で立ち絵およびローディングスプライトをローカルへ取得できます：
 
 ```bash
+npx bocchi-sync-assets ./public/bocchi
+# またはリポジトリ内で直接実行：
 node scripts/sync-bocchi-assets.mjs ./public/bocchi
 ```
 

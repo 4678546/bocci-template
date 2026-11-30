@@ -127,9 +127,11 @@ import { BocchiSplashCurtain, BocchiLoginStage, BocchiHairCubes } from 'bocchi-m
 
 ## 4. 素材同步、本地预览与上游致谢
 
-运行以下命令可将配套立绘与加载精灵图拉取到本地静态资源目录：
+运行内置 CLI（或仓库脚本）即可将配套立绘与加载精灵图拉取到本地静态资源目录：
 
 ```bash
+npx bocchi-sync-assets ./public/bocchi
+# 或在源码仓库内执行：
 node scripts/sync-bocchi-assets.mjs ./public/bocchi
 ```
 

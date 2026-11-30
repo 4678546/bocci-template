@@ -58,13 +58,16 @@
 
 ## クイックスタート
 
-### 1. キャラクター＆スプライト素材の同期（任意・CC0-1.0）
+### 1. インストール＆素材同期（任意・CC0-1.0）
 
 ```bash
-node scripts/sync-bocchi-assets.mjs ./public/bocchi
+npm install bocchi-misayos-ui
+
+# 同梱 CLI で立ち絵・ローディングスプライト素材を取得
+npx bocchi-sync-assets ./public/bocchi
 ```
 
-ビルド不要で [demo/preview.html](../demo/preview.html) をブラウザで直接開いて動作確認もできます。
+> リポジトリから開発する場合は `npm run build` で `dist/`（ESM + `.d.ts` + CSS）を生成できます。ビルド不要で [demo/preview.html](../demo/preview.html) を直接開いて確認することも可能です。
 
 ### 2. 純粋 TypeScript / バニラ DOM での利用
 

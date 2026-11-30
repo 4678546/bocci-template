@@ -58,13 +58,16 @@
 
 ## 快速上手
 
-### 1. 拉取立绘与精灵图素材（可选，CC0-1.0）
+### 1. 安装与拉取素材（可选 CC0-1.0 立绘/精灵图）
 
 ```bash
-node scripts/sync-bocchi-assets.mjs ./public/bocchi
+npm install bocchi-misayos-ui
+
+# 通过内置 CLI 一键拉取角色立绘与加载精灵图
+npx bocchi-sync-assets ./public/bocchi
 ```
 
-也可以直接用浏览器打开 [demo/preview.html](../demo/preview.html) 进行零构建预览。
+> 若从源码仓库本地开发，可执行 `npm run build` 生成 `dist/`（ESM + `.d.ts` + CSS），或直接用浏览器打开 [demo/preview.html](../demo/preview.html) 免构建预览。
 
 ### 2. 纯 TypeScript / 原生 DOM 接入
 

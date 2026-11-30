@@ -58,13 +58,16 @@ The core package is **100% detached from Vue and React** (`peerDependenciesMeta`
 
 ## Quick Start
 
-### 1. Sync Character & Sprite Assets (Optional, CC0-1.0)
+### 1. Install & Sync Assets (Optional CC0-1.0 Textures)
 
 ```bash
-node scripts/sync-bocchi-assets.mjs ./public/bocchi
+npm install bocchi-misayos-ui
+
+# Fetch CC0-1.0 character & loading sprite textures via built-in CLI
+npx bocchi-sync-assets ./public/bocchi
 ```
 
-Or open [demo/preview.html](./demo/preview.html) directly in any browser for a zero-build preview.
+> Developing from source? Run `npm run build` to emit `dist/` (ESM + `.d.ts` + CSS), or open [demo/preview.html](./demo/preview.html) directly in any browser for a zero-build preview.
 
 ### 2. Pure TypeScript / Vanilla DOM
 

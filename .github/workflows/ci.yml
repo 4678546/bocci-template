@@ -1,4 +1,4 @@
-name: CI — TypeScript & Package Check
+name: CI — Build, TypeScript & Package Check
 
 on:
   push:
@@ -21,8 +21,23 @@ jobs:
         with:
           node-version: 20
 
-      - name: Strict TypeScript check
-        run: npx --yes -p typescript tsc --noEmit -p tsconfig.json
+      - name: Install devDependencies
+        run: npm install --no-audit --no-fund
 
-      - name: Verify npm package contents (dry run)
+      - name: Strict TypeScript check
+        run: npm run typecheck
+
+      - name: Build dist/ artifacts
+        run: npm run build
+
+      - name: Smoke test Node ESM entry
+        run: |
+          node --input-type=module -e "
+            import * as kit from './dist/index.js';
+            if (kit.BOCCHI_PALETTE.primary !== '#fc67a7') throw new Error('Palette mismatch');
+            if (kit.getBocchiMessages('zh-CN').members.bocchi !== '波奇') throw new Error('i18n mismatch');
+            console.log('ESM smoke test passed:', Object.keys(kit).length, 'exports');
+          "
+
+      - name: Verify npm tarball contents (dry run)
         run: npm pack --dry-run
