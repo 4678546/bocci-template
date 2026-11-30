@@ -59,6 +59,14 @@
     "vanilla-js"
   ],
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/4678546/bocci-template.git"
+  },
+  "homepage": "https://4678546.github.io/bocci-template/demo/preview.html",
+  "bugs": {
+    "url": "https://github.com/4678546/bocci-template/issues"
+  },
   "devDependencies": {
     "typescript": "^5.6.3"
   },
