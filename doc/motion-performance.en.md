@@ -1,31 +1,19 @@
-# High-FPS Motion & GPU Parallax Guide
+# Chained Bezier Motion & Canvas Pipeline (`v2.0.0`)
 
 **English** | [简体中文](./motion-performance.zh-CN.md) | [日本語](./motion-performance.ja-JP.md)
 
-To maintain smooth 60fps+ / 144Hz frame rates across integrated GPUs, 4K displays, and high-refresh monitors, this kit systematically eliminates common browser compositing bottlenecks.
+`bocchi-misayos-ui@2.0.0` reproduces the exact animation architecture of **[`baier233/bocchi-template-1.21.5`](https://github.com/baier233/bocchi-template-1.21.5)** in pure TypeScript + Canvas 2D.
 
----
+## 1. Chained `BezierAnimation` Timeline
 
-## 1. Four Bottlenecks & Optimizations
+- **`BezierControlPoints`**: All 26+ upstream cubic-bezier presets (`EASE_IN_OUT`, `CUBIC_OUT`, `CIRC_OUT`, `BACK_OUT`, etc.) solved via an 11-sample lookup table + Newton-Raphson + bisection fallback.
+- **Progress-Chained Triggers**: `animA.then(animB, 0.4)` starts `animB` automatically once `animA` reaches 40% progress — matching `MainMenuMisayosScreen` and `MainMenuScreen` (Poulsen) frame-for-frame.
+- **Nearest-Edge Fly-In (`calculateStartPosition`)**: Computes whether an element enters from the left, right, top, or bottom viewport edge (+`50` logical px offset).
 
-| Area | Original Bottleneck | Kit Solution | Performance Gain |
-| :--- | :--- | :--- | :--- |
-| **Login Card** | `backdrop-filter: blur(22px)` over a horizontally translating `18vw` character layer | **Specular dark-violet gradient glass** (`inset 0 1px 0` top highlight) + delayed `visibility: hidden` | 100% pure texture GPU compositing on show/hide transitions |
-| **Background Orbs** | Infinite `filter: blur(74px)` animations | Pre-softened `radial-gradient(circle, ...)` fills | Zero real-time large-radius Gaussian blur fill-rate cost |
-| **Character Shadow** | Full-viewport transparent PNG with `filter: drop-shadow(...)` | Static elliptical ground shadow `.bocchi-character-shadow` + `decoding="async"` | Eliminates per-pixel alpha-contour blur recomputation |
-| **Pointer Parallax** | `mousemove` calling `getBoundingClientRect()` & triggering framework re-renders | Cached stage size on `mounted`/`resize`; `createParallaxController` uses `rAF` + **Lerp (`0.12`)** directly on `translate3d` | **Zero framework re-renders**; auto-stops when idle (0% CPU) |
+## 2. High-FPS Rendering Optimizations
 
----
-
-## 2. How `rAF` + Lerp Parallax Works ([src/motion/parallax.ts](../src/motion/parallax.ts))
-
-1. **Zero Layout Thrashing**: Measures stage dimensions only on mount and passive `resize`; `mousemove` performs pure arithmetic normalization `[-1, 1]`.
-2. **Independent Depth Layers**: Backdrop panel (`maxX: -10, maxY: -8`) and foreground character (`maxX: -22, maxY: -14`) animate independently from the outer `.bocchi-magazine-art-wrap` showcase shift (`translate3d(18vw, 0, 0)`), keeping pointer parallax smooth even while toggling the login card.
-3. **Idle Auto-Sleep**: Once `|target - current| < 0.001`, values snap and `requestAnimationFrame` terminates automatically (zero idle CPU/GPU usage).
-4. **Accessibility**: Respects `@media (prefers-reduced-motion: reduce)` in CSS and `prefersReducedMotion()` in TypeScript.
-
----
-
-## 3. Acknowledgments
-
-Opening sprite runner and magazine motion inspiration are credited to **[github.com/baier233/bocchi-template-1.21.5](https://github.com/baier233/bocchi-template-1.21.5)**.
+- **`SplashUI` `destination-out` Cutout**: Renders the rounded progress bar into an offscreen mask canvas and cuts out the 20-frame running `bocchi_loading.png` sprite via `globalCompositeOperation = 'destination-out'`, followed by `cubic-bezier(0.9, 0, 0.1, 1)` shared-element `logo.png` flight.
+- **Pre-Baked Offscreen Canvases**:
+  - `createDilatedTintCanvas`: Pre-bakes the 8-direction dilated pure-white sticker outline and dark silhouette shadow of `bocchi.png` once on load (zero per-frame blur filter cost).
+  - `createVinylCanvas`: Pre-bakes the procedural vinyl record (`AlbumRenderer`), rotating at 60–144Hz with a single `drawImage`.
+- **Two-Canvas GPU Blur Handoff**: `Misayos` separates the stage canvas from the interactive drawer canvas (`uiCanvas`), applying hardware-composited `filter: blur(...)` + `scale(1.05)` to `stageCanvas` only while the drawer expands.

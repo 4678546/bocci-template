@@ -1,7 +1,7 @@
 {
   "name": "bocchi-misayos-ui",
-  "version": "1.0.0",
-  "description": "Framework-agnostic TypeScript & CSS UI theme + high-FPS GPU motion kit inspired by Gotoh Hitori (Bocchi the Rock!), with built-in EN/ZH/JA i18n and optional Vue 3, React, and Element Plus adapters.",
+  "version": "2.0.0",
+  "description": "1:1 pure TypeScript Canvas 2D UI & chained cubic-bezier motion engine matching baier233/bocchi-template-1.21.5 (SplashUI + Misayos + Poulsen), with pure TS Vue 3 and React 18/19 pre-integration.",
   "type": "module",
   "main": "./dist/index.js",
   "module": "./dist/index.js",
@@ -41,22 +41,23 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.json",
+    "preview": "node scripts/dev-server.mjs",
     "sync:assets": "node scripts/sync-bocchi-assets.mjs",
     "prepublishOnly": "npm run build"
   },
   "keywords": [
     "typescript",
-    "framework-agnostic",
-    "design-tokens",
-    "css-theme",
+    "canvas",
+    "bezier-animation",
     "bocchi-the-rock",
     "gotoh-hitori",
-    "anime-ui",
-    "parallax",
-    "i18n",
-    "react",
+    "misayos",
+    "poulsen",
     "vue3",
-    "vanilla-js"
+    "react",
+    "framework-agnostic",
+    "design-tokens",
+    "i18n"
   ],
   "license": "MIT",
   "repository": {

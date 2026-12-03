@@ -2,6 +2,7 @@ export {
   BOCCHI_PALETTE,
   BOCCHI_GRADIENTS,
   KESSOKU_BAND_COLORS,
+  BOCCHI_UPSTREAM_PALETTE,
   BOCCHI_CSS_VARS
 } from './tokens/palette'
 
@@ -13,31 +14,84 @@ export {
 } from './tokens/cssVars'
 
 export {
-  createParallaxController,
-  prefersReducedMotion,
-  type ParallaxLayerConfig,
-  type ParallaxControllerOptions,
-  type ParallaxController
-} from './motion/parallax'
+  BezierControlPoints,
+  BezierAnimation,
+  BreathingUtil,
+  clamp,
+  lerp,
+  rgba,
+  lerpHexColor,
+  type Interpolator
+} from './animation/bezier'
 
 export {
-  BOCCHI_SPLASH_REPLAY_EVENT,
-  BOCCHI_SPLASH_FINISHED_EVENT,
-  triggerBocchiSplashReplay,
-  onBocchiSplashFinished
-} from './motion/splashEvents'
+  calculateCenterPosition,
+  calculateStartPosition,
+  drawRoundedRectPath,
+  drawDashLine,
+  drawBlindsRect,
+  drawShapeAlongCurve,
+  measureTrackedText,
+  drawTrackedText,
+  drawTextBox,
+  drawTextStrokeBox,
+  type Point2D,
+  type Rect2D,
+  type TextBoxOptions
+} from './animation/geometry'
 
 export {
-  createSplashCurtain,
-  type SplashCurtainOptions,
-  type SplashCurtainController
-} from './motion/splashController'
+  BOCCHI_ICON_PATHS,
+  drawBocchiIcon,
+  type BocchiIconName
+} from './assets/icons'
 
 export {
-  createLoginStageController,
-  type LoginStageControllerOptions,
-  type LoginStageController
-} from './motion/loginStageController'
+  loadBocchiImage,
+  createTintedImageCanvas,
+  createDilatedTintCanvas,
+  createVinylCanvas
+} from './assets/loader'
+
+export {
+  BOCCHI_FONT_DISPLAY,
+  BOCCHI_FONT_SANS,
+  BOCCHI_FONT_JP,
+  resolveBocchiAssets,
+  computeFrameMetrics,
+  computeMainMenuLogoRect,
+  type BocchiSceneMode,
+  type BocchiAssetPaths,
+  type ResolvedBocchiAssets,
+  type MisayosMenuItem,
+  type MisayosIconItem,
+  type PoulsenMenuItem,
+  type BocchiFrameMetrics,
+  type LogoRect,
+  type BocchiStageController
+} from './scenes/types'
+
+export {
+  createBocchiSplash,
+  type BocchiSplashOptions,
+  type BocchiSplashController
+} from './scenes/splash'
+
+export {
+  createMisayosStage,
+  type MisayosStageOptions
+} from './scenes/misayos'
+
+export {
+  createPoulsenStage,
+  type PoulsenStageOptions
+} from './scenes/poulsen'
+
+export {
+  createBocchiShowcase,
+  type BocchiShowcaseOptions,
+  type BocchiShowcaseController
+} from './scenes/app'
 
 export {
   BOCCHI_I18N_MESSAGES,

@@ -1,57 +1,35 @@
-# Design Tokens & Gotoh Hitori Palette
+# Design Tokens & Upstream Palette (`v2.0.0`)
 
 **English** | [简体中文](./design-tokens.zh-CN.md) | [日本語](./design-tokens.ja-JP.md)
 
-Visual tokens are centralized in CSS `:root` custom properties ([src/styles/tokens.css](../src/styles/tokens.css)) and strictly typed TypeScript constants ([src/tokens/palette.ts](../src/tokens/palette.ts)), serving both DOM styling and ECharts / Canvas rendering.
+All palette constants and CSS variables in `bocchi-misayos-ui@2.0.0` match **[`baier233/bocchi-template-1.21.5`](https://github.com/baier233/bocchi-template-1.21.5)** 1:1.
 
----
+## 1. Upstream Scene Palette (`BOCCHI_UPSTREAM_PALETTE`)
 
-## 1. Gotoh Hitori & Kessoku Band Palette
+| Token | Hex | Stage Usage |
+| :--- | :--- | :--- |
+| `splashBg` | `#1F1F1F` | `SplashUI` solid backdrop |
+| `misayosBgTop` / `misayosBgBottom` | `#07021C` → `#492F49` | `Misayos` vertical background gradient |
+| `misayosBlock1Lower` / `misayosBlock1Upper` | `#FC67A7` / `#FB85AE` | `Misayos` dual-tone flush-top `block1` |
+| `misayosBlock3Start` / `misayosBlock3End` | `#F69DB2` → `#FF78BB` | `Misayos` diagonal gradient `block3` |
+| `misayosDrawerBorder` / `misayosDrawerBody` / `misayosDrawerInk` | `#FFFFFF` / `#F5F5F5` / `#353535` | `Misayos` right-edge drawer & typography |
+| `misayosButtonHover` | `#FBA0BE` | `Misayos` drawer button hover fill & icon accent |
+| `poulsenBgWhite` / `poulsenBandPink` / `poulsenBandLilac` | `#FFFFFF` / `#F567B4` / `#F198D3` | `Poulsen` tri-band magazine backdrop |
+| `poulsenInkPink` / `poulsenInkLightPink` | `#E95A9F` / `#FF86C0` | `Poulsen` display typography & squares |
+| `poulsenCircleRed` / `poulsenCircleMagenta` / `poulsenCircleSoft` | `#F24949` / `#E5439B` / `#FF90C5` | `Poulsen` top-left 3-circle indicator |
 
-| Role | CSS Variable | TypeScript Constant | Value |
-| :--- | :--- | :--- | :--- |
-| Bocchi Pink (Primary) | `--bocchi-primary` | `BOCCHI_PALETTE.primary` | `#fc67a7` |
-| Bocchi Pink Hover | `--bocchi-primary-hover` | `BOCCHI_PALETTE.primaryHover` | `#ff85b3` |
-| Light Pink Highlight | `--bocchi-primary-light` | `BOCCHI_PALETTE.primaryLight` | `#fba0be` |
-| Pink Accent Text | `--bocchi-primary-text` | `BOCCHI_PALETTE.primaryText` | `#ffd0e4` |
-| Hair Cube Yellow | `--bocchi-cube-yellow` | `BOCCHI_PALETTE.cubeYellow` | `#facc15` |
-| Hair Cube Blue | `--bocchi-cube-blue` | `BOCCHI_PALETTE.cubeBlue` | `#38bdf8` |
-| Guitar Case Dark Base | `--bocchi-bg-app` | `BOCCHI_PALETTE.bgApp` | `#0c081a` |
-| Stage Gradient | `--bocchi-bg-gradient` | `BOCCHI_GRADIENTS.stageBg` | `155deg, #0c081a -> #1c1232 -> #3a1d40 -> #522d4c` |
-
-### Kessoku Band 4-Color Semantic Tokens (`KESSOKU_BAND_COLORS`)
-
-- **Bocchi Pink (`bocchiPink`)**: `#fc67a7` — Primary actions, primary chart series
-- **Nijika Yellow (`nijikaYellow`)**: `#facc15` — Warning states, secondary comparison series
-- **Ryo Blue (`ryoBlue`)**: `#38bdf8` — Info states, vector/cache series
-- **Kita Rose (`kitaRose`)**: `#fb7185` — Danger states, alert waterlines
-- **Healthy Emerald (`healthyEmerald`)**: `#34d399` — Healthy probes & online status
-
----
-
-## 2. TypeScript Runtime Token Utilities
+## 2. Kessoku Band & CSS Variables (`BOCCHI_PALETTE`, `KESSOKU_BAND_COLORS`)
 
 ```ts
 import {
+  BOCCHI_UPSTREAM_PALETTE,
   BOCCHI_PALETTE,
   KESSOKU_BAND_COLORS,
-  applyBocchiTokens,
-  getCssVar,
-  toCssVarRef
+  applyBocchiTokens
 } from 'bocchi-misayos-ui'
 
-// 1. Programmatically inject --bocchi-* variables into :root (with optional overrides)
-applyBocchiTokens({
-  '--bocchi-primary': '#fc67a7'
-})
-
-// 2. Read resolved colors for ECharts / Canvas
-const primaryColor = getCssVar('--bocchi-primary') || BOCCHI_PALETTE.primary
-const refString = toCssVarRef('--bocchi-cube-blue') // "var(--bocchi-cube-blue)"
+applyBocchiTokens()
 ```
 
----
-
-## 3. Acknowledgments
-
-Color palette and magazine badge inspiration are credited to the upstream project **[github.com/baier233/bocchi-template-1.21.5](https://github.com/baier233/bocchi-template-1.21.5)**.
+- `KESSOKU_BAND_COLORS`: `bocchiPink` (`#fc67a7`), `nijikaYellow` (`#facc15`), `ryoBlue` (`#38bdf8`), `kitaRose` (`#fb7185`), `healthyEmerald` (`#34d399`).
+- CSS stylesheet entry: `import 'bocchi-misayos-ui/styles'` (or `bocchi-misayos-ui/styles/tokens.css`).

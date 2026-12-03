@@ -30,13 +30,26 @@ jobs:
       - name: Build dist/ artifacts
         run: npm run build
 
-      - name: Smoke test Node ESM entry
+      - name: Smoke test Node ESM entry & adapter outputs
         run: |
+          node --check dist/index.js
+          node --check dist/adapters/vue/index.js
+          node --check dist/adapters/react/index.js
           node --input-type=module -e "
+            import fs from 'node:fs';
             import * as kit from './dist/index.js';
             if (kit.BOCCHI_PALETTE.primary !== '#fc67a7') throw new Error('Palette mismatch');
+            if (kit.BOCCHI_UPSTREAM_PALETTE.splashBg !== '#1F1F1F') throw new Error('Upstream palette mismatch');
             if (kit.getBocchiMessages('zh-CN').members.bocchi !== '波奇') throw new Error('i18n mismatch');
-            console.log('ESM smoke test passed:', Object.keys(kit).length, 'exports');
+            for (const fn of ['createBocchiShowcase', 'createMisayosStage', 'createPoulsenStage', 'createBocchiSplash', 'BezierAnimation', 'BOCCHI_ICON_PATHS']) {
+              if (!kit[fn]) throw new Error('Missing export: ' + fn);
+            }
+            for (const dts of ['dist/index.d.ts', 'dist/adapters/vue/index.d.ts', 'dist/adapters/react/index.d.ts']) {
+              if (!fs.existsSync(dts)) throw new Error('Missing declaration: ' + dts);
+            }
+            const vueOut = fs.readFileSync('dist/adapters/vue/components.js', 'utf8');
+            if (vueOut.includes('.vue')) throw new Error('Unexpected .vue import in pure TS Vue output');
+            console.log('ESM & adapter smoke test passed:', Object.keys(kit).length, 'exports');
           "
 
       - name: Verify npm tarball contents (dry run)

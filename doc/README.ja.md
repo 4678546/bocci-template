@@ -1,51 +1,52 @@
-# Bocchi Misayos UI
+# Bocchi Misayos UI (`v2.0.0`)
 
 [English](../README.md) | [简体中文](./README.zh-CN.md) | **日本語**
 
-[![ライブデモ](https://img.shields.io/badge/Live_Demo-Bocchi_Preview-fc67a7?style=for-the-badge)](https://4678546.github.io/bocci-template/demo/preview.html?lang=ja-JP)
+[![ライブデモ](https://img.shields.io/badge/Live_Demo-Bocchi_Preview-fc67a7?style=for-the-badge)](https://4678546.github.io/bocci-template/demo/preview.html)
 [![npm version](https://img.shields.io/npm/v/bocchi-misayos-ui?style=for-the-badge&color=38bdf8)](https://www.npmjs.com/package/bocchi-misayos-ui)
 [![CI](https://img.shields.io/github/actions/workflow/status/4678546/bocci-template/ci.yml?branch=main&style=for-the-badge&label=CI)](https://github.com/4678546/bocci-template/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-facc15?style=for-the-badge)](../LICENSE)
 
-『ぼっち・ざ・ろっく！』の**後藤ひとり（ぼっちちゃん）**の象徴カラーと `bocchi-template` の雑誌風ビジュアルに着想を得た、高フレームレート UI テーマ＆モーションライブラリです。
+**100% 純粋 TypeScript + Canvas 2D** で実装された高フレームレート UI＆チェーンベジェモーションエンジンです。上流リポジトリ **[`baier233/bocchi-template-1.21.5`](https://github.com/baier233/bocchi-template-1.21.5)** のビジュアルとアニメーション（`SplashUI` + `MainMenuMisayosScreen` + `MainMenuScreen` Poulsen）を **1:1 で忠実に再現**し、**Vue 3**・**React 18/19** の純粋 TS プレ統合アダプタを同梱しています。
 
-> **TypeScript・モダンフロントエンド標準準拠について**
-> コアモジュールはすべて **Strict モードの TypeScript（ESM + 完全な型定義）** で実装されており、コアエントリはフレームワーク非依存（ゼロランタイム依存）です。**Vite / React / Next.js / Vue 3 / Svelte / バニラ TypeScript** でそのまま `npx tsc --noEmit` の厳格な型チェックを通過し、現代の主流フロントエンド開発標準に準拠しています。
-
----
-
-## プレビュー（Preview）
-
-![Bocchi Misayos UI プレビュー画面](./assets/image.jpg)
-
-> ライブプレビューでは **雑誌風ログインステージ**（`?scene=stage`）、**48° ブラインド App Shell＆UI ギャラリー**（[`?scene=shell`](https://4678546.github.io/bocci-template/demo/preview.html?lang=ja-JP&scene=shell)）、**オープニング幕アニメーション** を切り替え可能。ローカルで [demo/preview.html](../demo/preview.html) を直接ダブルクリック（`file://`）しても動作します。
+> **v2.0.0 上流完全準拠＆純粋 TypeScript 構成**
+> `v2.0.0` では旧来のダッシュボード系 CSS や `.vue` SFC 依存をすべて撤廃しました。コア・Vue 3 アダプタ（`bocchi-misayos-ui/vue`）・React 18/19 アダプタ（`bocchi-misayos-ui/react`）のすべてが **Strict TypeScript** から標準 ESM `.js` + `.d.ts` にコンパイルされ、**ランタイム依存ゼロ**かつ **`.vue` / `.tsx` ローダー不要**で利用できます。
 
 ---
 
-## 主な特徴
+## ライブプレビュー（実機ブラウザキャプチャ）
 
-- **後藤ひとりイメージカラー体系**：ぼっちピンク（`#fc67a7` / `#ff85b3`）、前髪の黄色＆水色キューブ髪飾り（`#facc15` / `#38bdf8`）、ダークギターケースパープル（`#0c081a -> #522d4c`）に加え、結束バンド 4 色のセマンティックトークンを収録。
-- **フレームワーク非依存の CSS プリミティブ**：`.bocchi-card`、`.bocchi-btn`、`.bocchi-input`、`.bocchi-pill`、`.bocchi-badge`、`.bocchi-tabs`、48° 斜めブラインド背景、雑誌風ログインステージを提供。
-- **高フレームレート（60fps+ / 144Hz）GPU コンポジット最適化**：
-  - 動くレイヤー上の高負荷な `backdrop-filter` を排除し、ダークパープル・スペキュラグラデーションを採用。
-  - `filter: blur(74px)` や PNG 毎ピクセル `drop-shadow` の代わりに、`radial-gradient` と軽量接地シャドウを使用。
-- **`rAF` + Lerp 減衰パララックスエンジン**：フレームワークのリアクティビティから分離された純粋 TypeScript コントローラにより、静止時は自動でループを停止（CPU 負荷ゼロ）。
-- **日英中 3 言語 i18n 標準内蔵（`en` / `zh-CN` / `ja-JP`）**：`BOCCHI_I18N_MESSAGES`、`getBocchiMessages`、`resolveBocchiLocale` を収録し、[demo/preview.html](../demo/preview.html) にも `EN | 中文 | 日本語` ライブ切替を搭載。
-- **オプションのフレームワークアダプタ**：`bocchi-misayos-ui/react`、`bocchi-misayos-ui/vue`、および `bocchi-misayos-ui/styles/element-plus.css` を同梱。
+![Bocchi Misayos UI — Misayos ステージ](./assets/image.jpg)
+
+> オンラインデモ：**[ライブプレビューを開く](https://4678546.github.io/bocci-template/demo/preview.html)**（`SplashUI` → `Misayos` / `Poulsen`）。ローカルでは `npm run build && npm run preview` を実行して `http://127.0.0.1:4173/demo/preview.html` を開いてください。
+
+| `SplashUI` ローディングバー（`destination-out` 抜き） | `Misayos` ステージ（静止状態） |
+| :---: | :---: |
+| ![SplashUI ローディングバー](./assets/preview-splash.jpg) | ![Misayos 静止状態](./assets/image.jpg) |
+| **`Misayos` ドロワー展開（背景ブラー＋1.05× 拡大連動）** | **`Poulsen` ポップ雑誌ステージ** |
+| ![Misayos ドロワー展開状態](./assets/preview-misayos-drawer.jpg) | ![Poulsen 雑誌ステージ](./assets/preview-poulsen.jpg) |
 
 ---
 
-## アーキテクチャ：純粋 TypeScript コア + オプションアダプタ
+## 主な特徴（上流リポジトリと 1:1 モーション準拠）
 
-コアエントリは **Vue や React から完全に独立** しています（`package.json` の `peerDependenciesMeta` で `vue` と `react` はともに `optional: true`）。純粋 TypeScript / バニラ DOM / Svelte / Astro プロジェクトでは UI フレームワークをインストールせずに利用できます：
+- **`SplashUI`（`createBocchiSplash`）**：`#1F1F1F` 背景、20 フレーム走る `bocchi_loading.png` で角丸バーをくり抜く `destination-out` 演出、発光ブリージング `TAP TO START`、クリック後に `logo.png` が `cubic-bezier(0.9, 0, 0.1, 1)` でメインメニュー左上へシームレスに飛行遷移。
+- **`Misayos` 雑誌ステージ（`createMisayosStage`）**：縦グラデーション `#07021C → #492F49`、2 色 `block1`＋7% 透かし入り `block3`、破線＆局所 48° ブラインド（間隔 `7 → 2` 収縮）、`SOCIAL  PHOBIA`＋`BOCCHI / THE ROCK!` 組版、回転レコード（`AlbumRenderer`）、白縁取り＋呼吸スウェイ立ち絵、9 個の 2 次ベジェ正方形、右側 `#F5F5F5` ドロワー展開時の背景ブラー＋`1.05×` ズーム連動。
+- **`Poulsen` ポップ雑誌ステージ（`createPoulsenStage`）**：`#FFFFFF` / `#F567B4` / `#F198D3` の 3 色構成、18% 反転 `gotoh.png` 背景、巨大 `HITORI` / `GOTO`、`後藤 ひとり` ルビ表記、`“ギターヒーロー”`、`FEBRUARY 21` カード、2 連フォト（`gotoh_image_1/2.png`）、5×8 グラデーションドット。
+- **チェーンベジェタイムライン（`BezierAnimation`）**：26 種以上のイージング（`BezierControlPoints`）、`.then(next, triggerProgress)` 連鎖起動、`BreathingUtil`、最短エッジ飛び込み座標計算（`calculateStartPosition`）。
+- **純粋 TS Vue 3 / React 18/19 プレ統合**：`BocchiShowcase`、`BocchiMisayosStage`、`BocchiPoulsenStage`、`BocchiSplash`、`BocchiHairCubes`、`useBocchiStage`、`BocchiUIPlugin` を即利用可能。
 
-| エントリ / サブパス | ソース | フレームワーク依存 | 役割 |
+---
+
+## アーキテクチャ＆エクスポート一覧
+
+| インポートパス | ソース | フレームワーク依存 | 役割 |
 | :--- | :--- | :--- | :--- |
-| `bocchi-misayos-ui` | [src/index.ts](../src/index.ts) | **なし（純粋 TS）** | デザイントークン、CSS 変数ヘルパー、GPU パララックス、幕・ステージコントローラ |
-| `bocchi-misayos-ui/styles` | [src/styles/index.css](../src/styles/index.css) | **なし（純粋 CSS）** | CSS 変数、GPU キーフレーム、UI プリミティブ、幕・シェル・ステージスタイル |
-| `bocchi-misayos-ui/react` | [adapters/react/index.ts](../adapters/react/index.ts) | 任意 React 18/19 | `createParallaxController` をラップする `useBocchiParallax` Hook |
-| `bocchi-misayos-ui/vue` | [adapters/vue/index.ts](../adapters/vue/index.ts) | 任意 Vue 3.4+ | `useBocchiParallax` コンポーザブル＆`<Bocchi*>` SFC ラッパー |
-| `bocchi-misayos-ui/styles/element-plus.css` | [src/styles/element-plus.css](../src/styles/element-plus.css) | 任意 Element Plus | ダークぼっちピンク `--el-*` テーマ上書き |
+| `bocchi-misayos-ui` | [src/index.ts](../src/index.ts) | **なし（純粋 TS）** | `createBocchiShowcase`、`createBocchiSplash`、`createMisayosStage`、`createPoulsenStage`、`BezierAnimation`、幾何・アイコン・トークン・i18n |
+| `bocchi-misayos-ui/vue` | [adapters/vue/index.ts](../adapters/vue/index.ts) | 任意 Vue 3.4+ | 純粋 TS `BocchiShowcase`、`BocchiMisayosStage`、`BocchiPoulsenStage`、`BocchiSplash`、`BocchiUIPlugin`、`useBocchiStage` |
+| `bocchi-misayos-ui/react` | [adapters/react/index.ts](../adapters/react/index.ts) | 任意 React 18/19 | 純粋 TS `BocchiShowcase`、`BocchiMisayosStage`、`BocchiPoulsenStage`、`BocchiSplash`（`forwardRef`）、`useBocchiStage` |
+| `bocchi-misayos-ui/styles` | [src/styles/index.css](../src/styles/index.css) | **なし（純粋 CSS）** | `:root` `--bocchi-*` トークン、スクロールバー、`.bocchi-hair-cubes`、`.bocchi-stage-host` |
+| `bocchi-misayos-ui/styles/tokens.css` | [src/styles/tokens.css](../src/styles/tokens.css) | **なし（純粋 CSS）** | スタンドアロン CSS 変数トークン |
 
 ---
 
@@ -53,78 +54,55 @@
 
 | ドキュメント | 内容 |
 | :--- | :--- |
-| [デザイントークン＆後藤ひとりカラー仕様](./design-tokens.ja-JP.md) | `--bocchi-*` 変数、結束バンド 4 色、TypeScript トークン API |
-| [高フレームレートアニメーション＆GPU パララックス設計](./motion-performance.ja-JP.md) | コマ落ち対策、スペキュラカード設計、`rAF` Lerp 仕組み |
-| [フレームワーク別導入＆TypeScript API リファレンス](./usage-integration.ja-JP.md) | Pure TS / React / Vue 3 / Element Plus 導入と素材同期 |
+| [デザイントークン＆上流カラー仕様](./design-tokens.ja-JP.md) | `BOCCHI_UPSTREAM_PALETTE`、結束バンド 4 色、CSS 変数ヘルパー |
+| [チェーンベジェモーション＆描画パイプライン](./motion-performance.ja-JP.md) | 1:1 `BezierAnimation` タイムライン、`destination-out` 抜き、オフスクリーン描画 |
+| [マルチフレームワーク統合＆API リファレンス](./usage-integration.ja-JP.md) | Pure TS / Vue 3 / React 18/19 導入、素材同期、v1 → v2 移行ガイド |
 
 ---
 
 ## クイックスタート
 
-### 1. インストール＆素材同期（任意・CC0-1.0）
+### 1. インストール＆上流素材同期（CC0-1.0）
 
 ```bash
 npm install bocchi-misayos-ui
 
-# 同梱 CLI で立ち絵・ローディングスプライト素材を取得
+# bocchi.png, bocchi_loading.png, gotoh.png, gotoh_image_1/2.png, logo.png を取得
 npx bocchi-sync-assets ./public/bocchi
 ```
 
-> リポジトリから開発する場合は `npm run build` で `dist/`（ESM + `.d.ts` + CSS）を生成できます。ビルド不要で [demo/preview.html](../demo/preview.html) を直接開いて確認することも可能です。
-
-### 2. 純粋 TypeScript / バニラ DOM での利用
+### 2. 純粋 TypeScript / バニラ DOM
 
 ```ts
-import 'bocchi-misayos-ui/styles'
-import {
-  applyBocchiTokens,
-  createSplashCurtain,
-  createLoginStageController
-} from 'bocchi-misayos-ui'
+import { createBocchiShowcase } from 'bocchi-misayos-ui'
 
-applyBocchiTokens()
-
-const splash = createSplashCurtain({ spriteSrc: '/bocchi/bocchi_loading.png' })
-splash.mount()
-
-const stage = createLoginStageController({
-  stage: document.querySelector('.bocchi-login-page'),
-  artWrap: document.querySelector('.bocchi-magazine-art-wrap'),
-  bgLayer: document.querySelector('.bocchi-bg-layer'),
-  pinkBackdrop: document.querySelector('.bocchi-pink-backdrop'),
-  charLayer: document.querySelector('.bocchi-character-layer'),
-  card: document.querySelector('.bocchi-login-card'),
-  toggleBtn: document.querySelector('#toggleBtn'),
-  replayBtn: document.querySelector('#replayBtn')
+const showcase = createBocchiShowcase({
+  container: document.getElementById('app')!,
+  initialScene: 'misayos', // または 'poulsen'
+  showSplash: true,
+  assets: { baseUrl: '/bocchi' },
+  onAction: (id, item, scene) => console.log(scene, id, item)
 })
-stage.mount()
+showcase.mount()
 ```
 
-### 3. React / Vue 3 での利用
+### 3. Vue 3・React 18/19 プレ統合（純粋 TS ビルド済み・SFC/JSX 設定不要）
 
-- **React**：`import { useBocchiParallax } from 'bocchi-misayos-ui/react'`
-- **Vue 3**：`import { BocchiSplashCurtain, BocchiLoginStage, BocchiHairCubes } from 'bocchi-misayos-ui/vue'`
+```ts
+// Vue 3
+import { BocchiUIPlugin, BocchiShowcase } from 'bocchi-misayos-ui/vue'
+// app.use(BocchiUIPlugin) -> <BocchiShowcase scene="misayos" :show-splash="true" />
 
-詳細は [フレームワーク別導入＆TypeScript API リファレンス](./usage-integration.ja-JP.md) をご参照ください。
+// React 18/19
+import { BocchiShowcase } from 'bocchi-misayos-ui/react'
+// <BocchiShowcase scene="misayos" showSplash assets={{ baseUrl: '/bocchi' }} />
+```
 
----
-
-## スタイルシートエクスポート一覧
-
-| インポートパス | 内容 |
-| :--- | :--- |
-| `bocchi-misayos-ui/styles` | 標準フルバンドル（`tokens` + `animations` + `components` + `splash` + `shell` + `login-stage`） |
-| `bocchi-misayos-ui/styles/tokens.css` | `:root` `--bocchi-*` カラー・角丸・フォントトークン、スクロールバー、`.bocchi-hair-cubes` |
-| `bocchi-misayos-ui/styles/animations.css` | 純粋 GPU `translate3d` キーフレーム＆`prefers-reduced-motion` |
-| `bocchi-misayos-ui/styles/components.css` | 汎用 `.bocchi-card`、`.bocchi-btn`、`.bocchi-input` 等の UI プリミティブ |
-| `bocchi-misayos-ui/styles/splash.css` | ローディング幕＆スプライトランナー用スタイル |
-| `bocchi-misayos-ui/styles/shell.css` | 48° 斜めブラインドシェル、ナビゲーションレール＆右下立ち絵レイヤー |
-| `bocchi-misayos-ui/styles/login-stage.css` | 雑誌風キャラクターステージ＆高光沢ログインカード |
-| `bocchi-misayos-ui/styles/element-plus.css` | オプションの Element Plus ダークぼっちピンクテーマ |
+詳細は [マルチフレームワーク統合＆API リファレンス](./usage-integration.ja-JP.md) をご参照ください。
 
 ---
 
 ## 謝辞（Acknowledgments）
 
-- 本 UI キットの雑誌風レイアウト構成、48° 斜めブラインド表現、ローディングスプライトおよびキャラクター立ち絵素材は、上流オープンソースリポジトリ **[github.com/baier233/bocchi-template-1.21.5](https://github.com/baier233/bocchi-template-1.21.5)** に深く感謝申し上げます。
-- `scripts/sync-bocchi-assets.mjs` により取得されるキャラクター・スプライトテクスチャ（`bocchi.png`、`bocchi_loading.png` 等）は上流リポジトリの **CC0-1.0** ライセンスに従います。本リポジトリのコードおよび CSS は **MIT License**（[LICENSE](../LICENSE)）にて公開されています。
+- レイアウト設計、チェーン 3 次ベジェタイムライン、局所 48° ブラインド、ローディングスプライト、SVG アイコンおよび立ち絵素材は上流リポジトリ **[github.com/baier233/bocchi-template-1.21.5](https://github.com/baier233/bocchi-template-1.21.5)** より **1:1 移植**しています。
+- テクスチャ素材（`bocchi.png`、`bocchi_loading.png`、`gotoh.png`、`gotoh_image_1.png`、`gotoh_image_2.png`、`logo.png`）は上流の **CC0-1.0** ライセンスに従います。本ライブラリのソースコードおよび CSS は **MIT License**（[LICENSE](../LICENSE)）で公開されています。

@@ -84,82 +84,6 @@ async function copyStyles() {
   }
 }
 
-async function copyVueComponentsAndTypes() {
-  const srcCompDir = path.join(ROOT_DIR, 'src', 'components')
-  const dstCompDir = path.join(DIST_DIR, 'src', 'components')
-  await fs.mkdir(dstCompDir, { recursive: true })
-
-  const files = await fs.readdir(srcCompDir)
-  for (const f of files) {
-    if (!f.endsWith('.vue')) continue
-    const rawVue = await fs.readFile(path.join(srcCompDir, f), 'utf8')
-    // Rewrite extensionless relative TS module imports inside <script setup> to `.js`
-    const normalizedVue = rawVue.replace(
-      /(from\s+['"])(\.\.?\/[^'"]+?)(['"])/g,
-      (full, pre, spec, suf) => (/\.(?:js|vue|css)$/.test(spec) ? full : `${pre}${spec}.js${suf}`)
-    )
-    await fs.writeFile(path.join(dstCompDir, f), normalizedVue, 'utf8')
-  }
-
-  // Emit strongly typed Vue component declarations without requiring `*.vue` shims in consumers
-  const vueAdapterDir = path.join(DIST_DIR, 'adapters', 'vue')
-  await fs.writeFile(
-    path.join(vueAdapterDir, 'components.d.ts'),
-    `import type { DefineComponent } from 'vue'
-import type { BocchiLocale } from '../../src/i18n/messages.js'
-
-export interface BocchiHairCubesProps {
-  size?: number
-}
-
-export interface BocchiSplashCurtainProps {
-  locale?: BocchiLocale
-  brandTag?: string
-  tapToStartText?: string
-  skipHintText?: string
-  spriteSrc?: string
-  sessionKey?: string
-  durationMs?: number
-  oncePerSession?: boolean
-}
-
-export interface BocchiLoginStageProps {
-  locale?: BocchiLocale
-  characterSrc?: string
-  characterAlt?: string
-  initialHidden?: boolean
-  autoRevealDelayMs?: number
-  showControls?: boolean
-  typographyLines?: [string, string, string]
-}
-
-export declare const BocchiHairCubes: DefineComponent<BocchiHairCubesProps>
-export declare const BocchiSplashCurtain: DefineComponent<BocchiSplashCurtainProps>
-export declare const BocchiLoginStage: DefineComponent<BocchiLoginStageProps>
-`,
-    'utf8'
-  )
-
-  await fs.writeFile(
-    path.join(vueAdapterDir, 'index.d.ts'),
-    `export {
-  useBocchiParallax,
-  type UseBocchiParallaxOptions
-} from '../../src/motion/useBocchiParallax.js'
-
-export {
-  BocchiHairCubes,
-  BocchiSplashCurtain,
-  BocchiLoginStage,
-  type BocchiHairCubesProps,
-  type BocchiSplashCurtainProps,
-  type BocchiLoginStageProps
-} from './components.js'
-`,
-    'utf8'
-  )
-}
-
 async function writeRootEntryBarrel() {
   await fs.writeFile(
     path.join(DIST_DIR, 'index.js'),
@@ -183,9 +107,8 @@ async function main() {
   console.log('[bocchi-build] Rewriting relative ESM specifiers...')
   await rewriteRelativeImportsInDir(DIST_DIR)
 
-  console.log('[bocchi-build] Copying CSS stylesheets & Vue SFC adapters...')
+  console.log('[bocchi-build] Copying CSS stylesheets...')
   await copyStyles()
-  await copyVueComponentsAndTypes()
   await writeRootEntryBarrel()
 
   console.log('[bocchi-build] Build completed successfully -> dist/')

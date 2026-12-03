@@ -28,6 +28,16 @@
   --bocchi-cube-yellow: #facc15;
   --bocchi-cube-blue: #38bdf8;
 
+  /* Upstream Splash / Misayos / Poulsen Tokens */
+  --bocchi-splash-bg: #1f1f1f;
+  --bocchi-misayos-top: #07021c;
+  --bocchi-misayos-bottom: #492f49;
+  --bocchi-misayos-drawer: #f5f5f5;
+  --bocchi-misayos-ink: #353535;
+  --bocchi-poulsen-pink: #f567b4;
+  --bocchi-poulsen-lilac: #f198d3;
+  --bocchi-poulsen-ink: #e95a9f;
+
   /* Kessoku Band 4-Color Semantic Tokens */
   --bocchi-success-soft: rgba(16, 185, 129, 0.16);
   --bocchi-success-border: rgba(52, 211, 153, 0.35);
@@ -45,16 +55,6 @@
   --bocchi-status-healthy: #34d399;
   --bocchi-status-warning: #facc15;
   --bocchi-status-danger: #fb7185;
-
-  /* Chart Theme Tokens */
-  --bocchi-chart-axis-line: rgba(252, 103, 167, 0.3);
-  --bocchi-chart-axis-label: #cbd5e1;
-  --bocchi-chart-axis-label-muted: #94a3b8;
-  --bocchi-chart-split-line: rgba(255, 255, 255, 0.08);
-  --bocchi-chart-l1: #34d399;
-  --bocchi-chart-l2: #38bdf8;
-  --bocchi-chart-retrieve: #facc15;
-  --bocchi-chart-rag: #fc67a7;
 
   /* Radii, Shadows & Background Art Slot */
   --bocchi-radius-bento: 20px;
@@ -118,4 +118,12 @@
 .bocchi-hair-cubes .cube-blue {
   background: var(--bocchi-cube-blue);
   box-shadow: 0 0 6px rgba(56, 189, 248, 0.55);
+}
+
+/* Fullscreen / Embedded Stage Container Host */
+.bocchi-stage-host {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
 }

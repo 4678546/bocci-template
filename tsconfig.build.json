@@ -12,10 +12,12 @@
   "include": [
     "scripts/peer-shims.d.ts",
     "src/index.ts",
+    "src/animation/**/*.ts",
+    "src/assets/**/*.ts",
+    "src/scenes/**/*.ts",
     "src/i18n/**/*.ts",
     "src/tokens/**/*.ts",
-    "src/motion/**/*.ts",
     "adapters/react/**/*.ts",
-    "adapters/vue/index.ts"
+    "adapters/vue/**/*.ts"
   ]
 }

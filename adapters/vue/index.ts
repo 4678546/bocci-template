@@ -1,8 +1,20 @@
 export {
-  useBocchiParallax,
-  type UseBocchiParallaxOptions
-} from '../../src/motion/useBocchiParallax'
+  useBocchiStage,
+  type UseVueBocchiStageOptions
+} from './useBocchiStage'
 
-export { default as BocchiHairCubes } from '../../src/components/BocchiHairCubes.vue'
-export { default as BocchiSplashCurtain } from '../../src/components/BocchiSplashCurtain.vue'
-export { default as BocchiLoginStage } from '../../src/components/BocchiLoginStage.vue'
+export {
+  BocchiShowcase,
+  BocchiStageCanvas,
+  BocchiMisayosStage,
+  BocchiPoulsenStage,
+  BocchiSplash,
+  BocchiHairCubes,
+  type BocchiShowcaseProps,
+  type BocchiMisayosStageProps,
+  type BocchiPoulsenStageProps,
+  type BocchiSplashProps,
+  type BocchiHairCubesProps
+} from './components'
+
+export { BocchiUIPlugin } from './plugin'

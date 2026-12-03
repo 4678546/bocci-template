@@ -40,6 +40,31 @@ export const KESSOKU_BAND_COLORS = {
   healthyEmerald: '#34d399'
 } as const
 
+/**
+ * Exact upstream hex palette for SplashUI, MainMenuMisayosScreen, and MainMenuScreen (Poulsen).
+ */
+export const BOCCHI_UPSTREAM_PALETTE = {
+  splashBg: '#1F1F1F',
+  misayosBgTop: '#07021C',
+  misayosBgBottom: '#492F49',
+  misayosBlock1Lower: '#FC67A7',
+  misayosBlock1Upper: '#FB85AE',
+  misayosBlock3Start: '#F69DB2',
+  misayosBlock3End: '#FF78BB',
+  misayosDrawerBorder: '#FFFFFF',
+  misayosDrawerBody: '#F5F5F5',
+  misayosDrawerInk: '#353535',
+  misayosButtonHover: '#FBA0BE',
+  poulsenBgWhite: '#FFFFFF',
+  poulsenBandPink: '#F567B4',
+  poulsenBandLilac: '#F198D3',
+  poulsenInkPink: '#E95A9F',
+  poulsenInkLightPink: '#FF86C0',
+  poulsenCircleRed: '#F24949',
+  poulsenCircleMagenta: '#E5439B',
+  poulsenCircleSoft: '#FF90C5'
+} as const
+
 export const BOCCHI_CSS_VARS = {
   '--bocchi-bg-app': BOCCHI_PALETTE.bgApp,
   '--bocchi-bg-gradient': BOCCHI_GRADIENTS.stageBg,

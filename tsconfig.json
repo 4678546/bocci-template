@@ -9,12 +9,14 @@
     "noEmit": true
   },
   "include": [
+    "scripts/peer-shims.d.ts",
     "src/index.ts",
+    "src/animation/**/*.ts",
+    "src/assets/**/*.ts",
+    "src/scenes/**/*.ts",
     "src/i18n/**/*.ts",
     "src/tokens/**/*.ts",
-    "src/motion/parallax.ts",
-    "src/motion/splashEvents.ts",
-    "src/motion/splashController.ts",
-    "src/motion/loginStageController.ts"
+    "adapters/react/**/*.ts",
+    "adapters/vue/**/*.ts"
   ]
 }

@@ -1,57 +1,35 @@
-# デザイントークン＆後藤ひとりカラー仕様
+# デザイントークン＆上流カラー仕様（`v2.0.0`）
 
 [English](./design-tokens.en.md) | [简体中文](./design-tokens.zh-CN.md) | **日本語**
 
-本キットのカラートークンは CSS `:root` 変数（[src/styles/tokens.css](../src/styles/tokens.css)）および厳格な型定義を持つ TypeScript 定数（[src/tokens/palette.ts](../src/tokens/palette.ts)）に一元化されており、DOM スタイルと ECharts / Canvas の双方で共通利用できます。
+`bocchi-misayos-ui@2.0.0` のカラー定数および CSS 変数は上流リポジトリ **[`baier233/bocchi-template-1.21.5`](https://github.com/baier233/bocchi-template-1.21.5)** と 1:1 で一致しています。
 
----
+## 1. 上流シーンパレット（`BOCCHI_UPSTREAM_PALETTE`）
 
-## 1. 後藤ひとりイメージカラー＆結束バンドパレット
+| トークン | カラーコード | 用途 |
+| :--- | :--- | :--- |
+| `splashBg` | `#1F1F1F` | `SplashUI` 背景色 |
+| `misayosBgTop` / `misayosBgBottom` | `#07021C` → `#492F49` | `Misayos` 縦グラデーション背景 |
+| `misayosBlock1Lower` / `misayosBlock1Upper` | `#FC67A7` / `#FB85AE` | `Misayos` 上端揃え 2 色 `block1` |
+| `misayosBlock3Start` / `misayosBlock3End` | `#F69DB2` → `#FF78BB` | `Misayos` 斜めグラデーション `block3` |
+| `misayosDrawerBorder` / `misayosDrawerBody` / `misayosDrawerInk` | `#FFFFFF` / `#F5F5F5` / `#353535` | `Misayos` 右側ドロワー枠・背景・文字 |
+| `misayosButtonHover` | `#FBA0BE` | `Misayos` ボタンホバー色 |
+| `poulsenBgWhite` / `poulsenBandPink` / `poulsenBandLilac` | `#FFFFFF` / `#F567B4` / `#F198D3` | `Poulsen` 3 カラム背景 |
+| `poulsenInkPink` / `poulsenInkLightPink` | `#E95A9F` / `#FF86C0` | `Poulsen` 見出し文字・正方形 |
+| `poulsenCircleRed` / `poulsenCircleMagenta` / `poulsenCircleSoft` | `#F24949` / `#E5439B` / `#FF90C5` | `Poulsen` 左上 3 円インジケーター |
 
-| 役割 | CSS 変数 | TypeScript 定数 | カラー値 |
-| :--- | :--- | :--- | :--- |
-| ぼっちピンク（メイン） | `--bocchi-primary` | `BOCCHI_PALETTE.primary` | `#fc67a7` |
-| ホバーピンク | `--bocchi-primary-hover` | `BOCCHI_PALETTE.primaryHover` | `#ff85b3` |
-| ライトピンク | `--bocchi-primary-light` | `BOCCHI_PALETTE.primaryLight` | `#fba0be` |
-| ピンク強調テキスト | `--bocchi-primary-text` | `BOCCHI_PALETTE.primaryText` | `#ffd0e4` |
-| 髪飾りキューブ（黄） | `--bocchi-cube-yellow` | `BOCCHI_PALETTE.cubeYellow` | `#facc15` |
-| 髪飾りキューブ（水色） | `--bocchi-cube-blue` | `BOCCHI_PALETTE.cubeBlue` | `#38bdf8` |
-| ギターケース暗紫ベース | `--bocchi-bg-app` | `BOCCHI_PALETTE.bgApp` | `#0c081a` |
-| ステージ背景グラデーション | `--bocchi-bg-gradient` | `BOCCHI_GRADIENTS.stageBg` | `155deg, #0c081a -> #1c1232 -> #3a1d40 -> #522d4c` |
-
-### 結束バンド 4 色セマンティックトークン（`KESSOKU_BAND_COLORS`）
-
-- **ぼっちピンク（`bocchiPink`）**：`#fc67a7` — プライマリ操作・主要系列
-- **虹夏イエロー（`nijikaYellow`）**：`#facc15` — 警告状態・補助系列
-- **リョウブルー（`ryoBlue`）**：`#38bdf8` — 情報表示・ベクトル／キャッシュ系列
-- **喜多ローズ（`kitaRose`）**：`#fb7185` — エラー・しきい値ライン
-- **ヘルシーエメラルド（`healthyEmerald`）**：`#34d399` — 正常稼働ステータス
-
----
-
-## 2. TypeScript ランタイムトークン API
+## 2. 結束バンド 4 色＆CSS 変数
 
 ```ts
 import {
+  BOCCHI_UPSTREAM_PALETTE,
   BOCCHI_PALETTE,
   KESSOKU_BAND_COLORS,
-  applyBocchiTokens,
-  getCssVar,
-  toCssVarRef
+  applyBocchiTokens
 } from 'bocchi-misayos-ui'
 
-// 1. :root（または任意要素）へ --bocchi-* トークンを適用
-applyBocchiTokens({
-  '--bocchi-primary': '#fc67a7'
-})
-
-// 2. ECharts / Canvas 描画用に計算済み CSS 値を取得
-const primaryColor = getCssVar('--bocchi-primary') || BOCCHI_PALETTE.primary
-const refString = toCssVarRef('--bocchi-cube-blue') // "var(--bocchi-cube-blue)"
+applyBocchiTokens()
 ```
 
----
-
-## 3. 謝辞
-
-カラー設計および雑誌風 UI の着想は上流リポジトリ **[github.com/baier233/bocchi-template-1.21.5](https://github.com/baier233/bocchi-template-1.21.5)** に感謝いたします。
+- `KESSOKU_BAND_COLORS`: `bocchiPink` (`#fc67a7`), `nijikaYellow` (`#facc15`), `ryoBlue` (`#38bdf8`), `kitaRose` (`#fb7185`), `healthyEmerald` (`#34d399`).
+- CSS エントリ: `import 'bocchi-misayos-ui/styles'`（または `bocchi-misayos-ui/styles/tokens.css`）。

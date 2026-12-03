@@ -1,4 +1,4 @@
-# Bocchi Misayos UI
+# Bocchi Misayos UI (`v2.0.0`)
 
 **English** | [简体中文](./doc/README.zh-CN.md) | [日本語](./doc/README.ja.md)
 
@@ -7,45 +7,46 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/4678546/bocci-template/ci.yml?branch=main&style=for-the-badge&label=CI)](https://github.com/4678546/bocci-template/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-facc15?style=for-the-badge)](./LICENSE)
 
-A high-FPS UI theme & GPU motion kit inspired by **Gotoh Hitori (Bocchi the Rock!)** and the `bocchi-template` magazine visual style.
+A **100% pure TypeScript Canvas 2D UI & chained cubic-bezier motion engine** delivering **1:1 visual and motion parity** with the upstream repository **[`baier233/bocchi-template-1.21.5`](https://github.com/baier233/bocchi-template-1.21.5)** (`SplashUI` + `MainMenuMisayosScreen` + `MainMenuScreen` Poulsen), with zero-setup **Vue 3** and **React 18/19** pre-integration.
 
-> **TypeScript & Modern Mainstream Development**
-> Core modules are written in **strict TypeScript (ESM + full type definitions)** with **zero runtime framework dependencies**. It works seamlessly with **Vite, React / Next.js, Vue 3, Svelte, and pure Vanilla TypeScript**, passing `npx tsc --noEmit` cleanly in modern frontend toolchains.
-
----
-
-## Preview
-
-![Bocchi Misayos UI Live Preview](./doc/assets/image.jpg)
-
-> Interactive live gallery includes **Magazine Login Stage** (`?scene=stage`), **48° Blinds App Shell & UI Primitives** ([`?scene=shell`](https://4678546.github.io/bocci-template/demo/preview.html?scene=shell)), and **Opening Splash Curtain**, or double-click [demo/preview.html](./demo/preview.html) locally (`file://`) for zero-build preview.
+> **v2.0.0 Upstream Parity & Pure TypeScript Architecture**
+> All legacy CSS/SFC dashboard shells have been removed in `v2.0.0`. The core package, Vue 3 adapter (`bocchi-misayos-ui/vue`), and React 18/19 adapter (`bocchi-misayos-ui/react`) are compiled from **strict TypeScript** into standard ESM `.js` + `.d.ts` with **zero runtime framework dependencies** and **zero `.vue` / `.tsx` compiler requirements**.
 
 ---
 
-## Features
+## Live Previews (Captured Directly from Browser)
 
-- **Gotoh Hitori Signature Palette**: Bocchi Pink (`#fc67a7` / `#ff85b3`), Yellow & Blue Hair Cubes (`#facc15` / `#38bdf8`), dark guitar-case violet (`#0c081a -> #522d4c`), and Kessoku Band 4-color semantic tokens.
-- **Framework-Agnostic CSS Primitives**: `.bocchi-card`, `.bocchi-btn`, `.bocchi-input`, `.bocchi-pill`, `.bocchi-badge`, `.bocchi-tabs`, 48° blinds app shell, and magazine login stage.
-- **60fps+ / 144Hz GPU Compositing**:
-  - Specular dark-violet gradient login card (zero animated `backdrop-filter` lag), delayed `visibility: hidden`, and `contain: layout style`.
-  - Pre-softened `radial-gradient` orbs and static ground shadow ellipse instead of `filter: blur(74px)` or per-pixel PNG `drop-shadow`.
-- **`rAF` + Lerp Parallax Engine**: Framework-agnostic TypeScript controllers (`createParallaxController`, `createSplashCurtain`, `createLoginStageController`) decoupled from reactive state, auto-stopping when idle (0% CPU).
-- **Built-in Trilingual i18n (`en` / `zh-CN` / `ja-JP`)**: Includes `BOCCHI_I18N_MESSAGES`, `getBocchiMessages`, `resolveBocchiLocale`, plus a live `EN | 中文 | 日本語` switcher in [demo/preview.html](./demo/preview.html).
-- **Optional Framework Subpath Adapters**: `bocchi-misayos-ui/react`, `bocchi-misayos-ui/vue`, and `bocchi-misayos-ui/styles/element-plus.css`.
+![Bocchi Misayos UI — Misayos Stage](./doc/assets/image.jpg)
+
+> Live interactive preview: **[Open Demo](https://4678546.github.io/bocci-template/demo/preview.html)** (`SplashUI` → `Misayos` / `Poulsen`). Locally, run `npm run build && npm run preview` and open `http://127.0.0.1:4173/demo/preview.html`.
+
+| `SplashUI` Loading Bar (`destination-out` Cutout) | `Misayos` Stage (Resting) |
+| :---: | :---: |
+| ![SplashUI Loading Progress Bar](./doc/assets/preview-splash.jpg) | ![Misayos Resting Stage](./doc/assets/image.jpg) |
+| **`Misayos` Drawer Expanded (+ Stage Blur & 1.05× Zoom)** | **`Poulsen` Pop-Magazine Stage** |
+| ![Misayos Expanded Drawer](./doc/assets/preview-misayos-drawer.jpg) | ![Poulsen Pop-Magazine Stage](./doc/assets/preview-poulsen.jpg) |
 
 ---
 
-## Architecture: Pure TypeScript Core + Optional Adapters
+## Features (1:1 Upstream Motion & Visual Parity)
 
-The core package is **100% detached from Vue and React** (`peerDependenciesMeta` marks both `vue` and `react` as `optional: true`). Pure TypeScript / Vanilla DOM / Svelte / Astro projects never need to install any UI framework:
+- **`SplashUI` (`createBocchiSplash`)**: `#1F1F1F` backdrop, `destination-out` sprite-cutout rounded progress bar with 20-frame running `bocchi_loading.png`, glowing breathing `TAP TO START`, and `cubic-bezier(0.9, 0, 0.1, 1)` shared-element `logo.png` flight to the main menu.
+- **`Misayos` Magazine Stage (`createMisayosStage`)**: `#07021C → #492F49` vertical gradient, flush-top dual-tone `block1`, shadowed `block3` with 7% `bocchi.png` watermark, animated chevron dashed guides & localized 48° blinds (spacing `7 → 2`), `SOCIAL  PHOBIA` + `BOCCHI / THE ROCK!` poster typography, rotating procedural vinyl record (`AlbumRenderer`), 3-pass `bocchi.png` with pure white dilated sticker outline & foot-pivot breathing sway, 9 quadratic-Bezier tilted squares, and right-edge collapsible `#F5F5F5` drawer triggering stage blur + `1.05×` zoom.
+- **`Poulsen` Pop-Magazine Stage (`createPoulsenStage`)**: `#FFFFFF` / `#F567B4` / `#F198D3` tri-band layout, 18% mirrored `gotoh.png` backdrop, giant `HITORI` / `GOTO` typography, `後藤 ひとり` + furigana, `“ギターヒーロー”`, `FEBRUARY 21` profile card, twin white-framed photos (`gotoh_image_1/2.png`), and 5×8 gradient dot matrix.
+- **Chained Cubic-Bezier Timeline (`BezierAnimation`)**: 26+ upstream easing presets (`BezierControlPoints`), `.then(next, triggerProgress)` progress-chained triggers, `BreathingUtil`, and nearest-edge `calculateStartPosition` fly-ins.
+- **Pure TS Vue 3 & React 18/19 Pre-Integration**: Ready-to-mount components (`BocchiShowcase`, `BocchiMisayosStage`, `BocchiPoulsenStage`, `BocchiSplash`, `BocchiHairCubes`), hooks/composables (`useBocchiStage`), and `BocchiUIPlugin`.
 
-| Entry / Subpath | Source | Framework Dependency | Purpose |
+---
+
+## Architecture & Exports
+
+| Import Path | Source | Framework Dependency | Purpose |
 | :--- | :--- | :--- | :--- |
-| `bocchi-misayos-ui` | [src/index.ts](./src/index.ts) | **None (Pure TS)** | Design tokens, CSS var helpers, GPU parallax, splash & stage controllers |
-| `bocchi-misayos-ui/styles` | [src/styles/index.css](./src/styles/index.css) | **None (Pure CSS)** | Variables, GPU keyframes, UI primitives, splash, shell & magazine stage |
-| `bocchi-misayos-ui/react` | [adapters/react/index.ts](./adapters/react/index.ts) | Optional React 18/19 | `useBocchiParallax` hook wrapping `createParallaxController` |
-| `bocchi-misayos-ui/vue` | [adapters/vue/index.ts](./adapters/vue/index.ts) | Optional Vue 3.4+ | `useBocchiParallax` composable & `<Bocchi*>` SFC wrappers |
-| `bocchi-misayos-ui/styles/element-plus.css` | [src/styles/element-plus.css](./src/styles/element-plus.css) | Optional Element Plus | Dark Bocchi Pink `--el-*` overrides |
+| `bocchi-misayos-ui` | [src/index.ts](./src/index.ts) | **None (Pure TS)** | `createBocchiShowcase`, `createBocchiSplash`, `createMisayosStage`, `createPoulsenStage`, `BezierAnimation`, geometry, icons, tokens, i18n |
+| `bocchi-misayos-ui/vue` | [adapters/vue/index.ts](./adapters/vue/index.ts) | Optional Vue 3.4+ | Pure TS `BocchiShowcase`, `BocchiMisayosStage`, `BocchiPoulsenStage`, `BocchiSplash`, `BocchiUIPlugin`, `useBocchiStage` |
+| `bocchi-misayos-ui/react` | [adapters/react/index.ts](./adapters/react/index.ts) | Optional React 18/19 | Pure TS `BocchiShowcase`, `BocchiMisayosStage`, `BocchiPoulsenStage`, `BocchiSplash` (`forwardRef`), `useBocchiStage` |
+| `bocchi-misayos-ui/styles` | [src/styles/index.css](./src/styles/index.css) | **None (Pure CSS)** | `:root` `--bocchi-*` tokens, scrollbars, `.bocchi-hair-cubes`, `.bocchi-stage-host` |
+| `bocchi-misayos-ui/styles/tokens.css` | [src/styles/tokens.css](./src/styles/tokens.css) | **None (Pure CSS)** | Standalone token stylesheet |
 
 ---
 
@@ -53,78 +54,55 @@ The core package is **100% detached from Vue and React** (`peerDependenciesMeta`
 
 | Document | Description |
 | :--- | :--- |
-| [Design Tokens & Gotoh Hitori Palette](./doc/design-tokens.en.md) | `--bocchi-*` CSS variables, Kessoku Band 4 colors & TypeScript token API |
-| [High-FPS Motion & GPU Parallax Guide](./doc/motion-performance.en.md) | Frame-drop diagnostics, specular card design & `rAF` Lerp parallax |
-| [Integration & TypeScript API Reference](./doc/usage-integration.en.md) | Pure TS / React / Vue 3 / Element Plus setup & asset sync |
+| [Design Tokens & Upstream Palette](./doc/design-tokens.en.md) | `BOCCHI_UPSTREAM_PALETTE`, Kessoku Band 4 colors & CSS token helpers |
+| [Chained Bezier Motion & Canvas Pipeline](./doc/motion-performance.en.md) | 1:1 `BezierAnimation` timelines, `destination-out` sprite mask & offscreen baking |
+| [Integration & TypeScript API Reference](./doc/usage-integration.en.md) | Pure TS / Vue 3 / React 18/19 setup, asset sync & v1 → v2 migration |
 
 ---
 
 ## Quick Start
 
-### 1. Install & Sync Assets (Optional CC0-1.0 Textures)
+### 1. Install & Sync Upstream Assets (CC0-1.0)
 
 ```bash
 npm install bocchi-misayos-ui
 
-# Fetch CC0-1.0 character & loading sprite textures via built-in CLI
+# Sync bocchi.png, bocchi_loading.png, gotoh.png, gotoh_image_1/2.png, logo.png
 npx bocchi-sync-assets ./public/bocchi
 ```
-
-> Developing from source? Run `npm run build` to emit `dist/` (ESM + `.d.ts` + CSS), or open [demo/preview.html](./demo/preview.html) directly in any browser for a zero-build preview.
 
 ### 2. Pure TypeScript / Vanilla DOM
 
 ```ts
-import 'bocchi-misayos-ui/styles'
-import {
-  applyBocchiTokens,
-  createSplashCurtain,
-  createLoginStageController
-} from 'bocchi-misayos-ui'
+import { createBocchiShowcase } from 'bocchi-misayos-ui'
 
-applyBocchiTokens()
-
-const splash = createSplashCurtain({ spriteSrc: '/bocchi/bocchi_loading.png' })
-splash.mount()
-
-const stage = createLoginStageController({
-  stage: document.querySelector('.bocchi-login-page'),
-  artWrap: document.querySelector('.bocchi-magazine-art-wrap'),
-  bgLayer: document.querySelector('.bocchi-bg-layer'),
-  pinkBackdrop: document.querySelector('.bocchi-pink-backdrop'),
-  charLayer: document.querySelector('.bocchi-character-layer'),
-  card: document.querySelector('.bocchi-login-card'),
-  toggleBtn: document.querySelector('#toggleBtn'),
-  replayBtn: document.querySelector('#replayBtn')
+const showcase = createBocchiShowcase({
+  container: document.getElementById('app')!,
+  initialScene: 'misayos', // or 'poulsen'
+  showSplash: true,
+  assets: { baseUrl: '/bocchi' },
+  onAction: (id, item, scene) => console.log(scene, id, item)
 })
-stage.mount()
+showcase.mount()
 ```
 
-### 3. React / Vue 3
+### 3. Vue 3 & React 18/19 Pre-Integration
 
-- **React**: `import { useBocchiParallax } from 'bocchi-misayos-ui/react'`
-- **Vue 3**: `import { BocchiSplashCurtain, BocchiLoginStage, BocchiHairCubes } from 'bocchi-misayos-ui/vue'`
+```ts
+// Vue 3 (pure TS compiled ESM, no SFC loader required)
+import { BocchiUIPlugin, BocchiShowcase } from 'bocchi-misayos-ui/vue'
+// app.use(BocchiUIPlugin) -> <BocchiShowcase scene="misayos" :show-splash="true" />
 
-See [Integration & TypeScript API Reference](./doc/usage-integration.en.md) for full examples.
+// React 18/19 (pure TS compiled ESM, no JSX loader required)
+import { BocchiShowcase } from 'bocchi-misayos-ui/react'
+// <BocchiShowcase scene="misayos" showSplash assets={{ baseUrl: '/bocchi' }} />
+```
 
----
-
-## Stylesheet Exports
-
-| Import Path | Contents |
-| :--- | :--- |
-| `bocchi-misayos-ui/styles` | Full framework-agnostic bundle (`tokens` + `animations` + `components` + `splash` + `shell` + `login-stage`) |
-| `bocchi-misayos-ui/styles/tokens.css` | `:root` `--bocchi-*` tokens, scrollbars & `.bocchi-hair-cubes` |
-| `bocchi-misayos-ui/styles/animations.css` | Pure GPU `translate3d` keyframes & `prefers-reduced-motion` |
-| `bocchi-misayos-ui/styles/components.css` | `.bocchi-card`, `.bocchi-btn`, `.bocchi-input`, `.bocchi-pill`, `.bocchi-badge`, `.bocchi-tabs` |
-| `bocchi-misayos-ui/styles/splash.css` | Opening splash curtain & sprite runner styles |
-| `bocchi-misayos-ui/styles/shell.css` | 48° blinds shell, Navigation Rail & corner character layer |
-| `bocchi-misayos-ui/styles/login-stage.css` | Magazine character stage & specular gradient card |
-| `bocchi-misayos-ui/styles/element-plus.css` | Optional Element Plus dark Bocchi Pink theme |
+See [Integration & TypeScript API Reference](./doc/usage-integration.en.md) for complete examples.
 
 ---
 
 ## Acknowledgments
 
-- Magazine layout inspiration, 48° blinds visual language, loading sprite sheet, and character textures are credited to the upstream open-source repository **[github.com/baier233/bocchi-template-1.21.5](https://github.com/baier233/bocchi-template-1.21.5)**.
-- Character and sprite textures (`bocchi.png`, `bocchi_loading.png`, etc.) fetched via `scripts/sync-bocchi-assets.mjs` follow the upstream **CC0-1.0** license; source code and stylesheets in this kit are licensed under the **MIT License** ([LICENSE](./LICENSE)).
+- Visual layout, chained cubic-bezier timelines, 48° localized blinds, loading sprite sheet, SVG icons, and character textures are **1:1 ported** from **[github.com/baier233/bocchi-template-1.21.5](https://github.com/baier233/bocchi-template-1.21.5)**.
+- Character and sprite textures (`bocchi.png`, `bocchi_loading.png`, `gotoh.png`, `gotoh_image_1.png`, `gotoh_image_2.png`, `logo.png`) follow the upstream **CC0-1.0** license; source code and stylesheets in this package are licensed under the **MIT License** ([LICENSE](./LICENSE)).

@@ -17,7 +17,8 @@ const TEXTURE_FILES = [
   'bocchi_loading.png',
   'gotoh.png',
   'gotoh_image_1.png',
-  'gotoh_image_2.png'
+  'gotoh_image_2.png',
+  'logo.png'
 ]
 
 async function syncAssets() {

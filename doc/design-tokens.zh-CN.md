@@ -1,57 +1,35 @@
-# 设计令牌与后藤一里特征色规范
+# 设计令牌与上游色板规范（`v2.0.0`）
 
 [English](./design-tokens.en.md) | **简体中文** | [日本語](./design-tokens.ja-JP.md)
 
-本套件的视觉真值统一收口在 CSS `:root` 变量（[src/styles/tokens.css](../src/styles/tokens.css)）与严格类型化的 TypeScript 常量（[src/tokens/palette.ts](../src/tokens/palette.ts)）中，同时服务于 DOM 样式与 ECharts / Canvas 渲染。
+`bocchi-misayos-ui@2.0.0` 的色板常量与 CSS 变量与上游仓库 **[`baier233/bocchi-template-1.21.5`](https://github.com/baier233/bocchi-template-1.21.5)** 保持 1:1 一致。
 
----
+## 1. 上游场景精确色板（`BOCCHI_UPSTREAM_PALETTE`）
 
-## 1. 后藤一里特征色与结束乐队色板
+| 令牌 | 色值 | 对应舞台元素 |
+| :--- | :--- | :--- |
+| `splashBg` | `#1F1F1F` | `SplashUI` 纯灰深色背景 |
+| `misayosBgTop` / `misayosBgBottom` | `#07021C` → `#492F49` | `Misayos` 纵向背景渐变 |
+| `misayosBlock1Lower` / `misayosBlock1Upper` | `#FC67A7` / `#FB85AE` | `Misayos` 顶边齐平双色 `block1` |
+| `misayosBlock3Start` / `misayosBlock3End` | `#F69DB2` → `#FF78BB` | `Misayos` 对角渐变 `block3` |
+| `misayosDrawerBorder` / `misayosDrawerBody` / `misayosDrawerInk` | `#FFFFFF` / `#F5F5F5` / `#353535` | `Misayos` 右侧抽屉边框、底色与文字 |
+| `misayosButtonHover` | `#FBA0BE` | `Misayos` 抽屉按钮悬停高亮粉 |
+| `poulsenBgWhite` / `poulsenBandPink` / `poulsenBandLilac` | `#FFFFFF` / `#F567B4` / `#F198D3` | `Poulsen` 三分栏白粉波普背景 |
+| `poulsenInkPink` / `poulsenInkLightPink` | `#E95A9F` / `#FF86C0` | `Poulsen` 巨型字母与装饰方块 |
+| `poulsenCircleRed` / `poulsenCircleMagenta` / `poulsenCircleSoft` | `#F24949` / `#E5439B` / `#FF90C5` | `Poulsen` 左上角三色圆点 |
 
-| 语义角色 | CSS 变量 | TypeScript 常量 | 色值 |
-| :--- | :--- | :--- | :--- |
-| 波奇粉主色 | `--bocchi-primary` | `BOCCHI_PALETTE.primary` | `#fc67a7` |
-| 波奇粉悬浮态 | `--bocchi-primary-hover` | `BOCCHI_PALETTE.primaryHover` | `#ff85b3` |
-| 浅粉高光 | `--bocchi-primary-light` | `BOCCHI_PALETTE.primaryLight` | `#fba0be` |
-| 粉雾文字强调 | `--bocchi-primary-text` | `BOCCHI_PALETTE.primaryText` | `#ffd0e4` |
-| 刘海黄色方块发饰 | `--bocchi-cube-yellow` | `BOCCHI_PALETTE.cubeYellow` | `#facc15` |
-| 刘海蓝色方块发饰 | `--bocchi-cube-blue` | `BOCCHI_PALETTE.cubeBlue` | `#38bdf8` |
-| 暗紫吉他包底色 | `--bocchi-bg-app` | `BOCCHI_PALETTE.bgApp` | `#0c081a` |
-| 舞台渐变背景 | `--bocchi-bg-gradient` | `BOCCHI_GRADIENTS.stageBg` | `155deg, #0c081a -> #1c1232 -> #3a1d40 -> #522d4c` |
-
-### 结束乐队四色状态令牌（`KESSOKU_BAND_COLORS`）
-
-- **波奇粉（`bocchiPink`）**：`#fc67a7` — 主交互、主数据曲线
-- **虹夏黄（`nijikaYellow`）**：`#facc15` — 警告态、次级对比系列
-- **凉蓝（`ryoBlue`）**：`#38bdf8` — 信息态、向量/缓存系列
-- **喜多红（`kitaRose`）**：`#fb7185` — 危险态、告警水位线
-- **健康绿（`healthyEmerald`）**：`#34d399` — 在线探针与健康状态
-
----
-
-## 2. TypeScript 运行时令牌工具
+## 2. 结束乐队四色与 CSS 变量注入
 
 ```ts
 import {
+  BOCCHI_UPSTREAM_PALETTE,
   BOCCHI_PALETTE,
   KESSOKU_BAND_COLORS,
-  applyBocchiTokens,
-  getCssVar,
-  toCssVarRef
+  applyBocchiTokens
 } from 'bocchi-misayos-ui'
 
-// 1. 以编程方式注入全部 --bocchi-* 变量（支持局部覆盖）
-applyBocchiTokens({
-  '--bocchi-primary': '#fc67a7'
-})
-
-// 2. 在 ECharts / Canvas 中读取计算后的颜色真值
-const primaryColor = getCssVar('--bocchi-primary') || BOCCHI_PALETTE.primary
-const refString = toCssVarRef('--bocchi-cube-blue') // "var(--bocchi-cube-blue)"
+applyBocchiTokens()
 ```
 
----
-
-## 3. 致谢
-
-视觉色板与杂志风徽章设计灵感致谢上游项目 **[github.com/baier233/bocchi-template-1.21.5](https://github.com/baier233/bocchi-template-1.21.5)**。
+- `KESSOKU_BAND_COLORS`：`bocchiPink`（`#fc67a7`）、`nijikaYellow`（`#facc15`）、`ryoBlue`（`#38bdf8`）、`kitaRose`（`#fb7185`）、`healthyEmerald`（`#34d399`）。
+- CSS 样式入口：`import 'bocchi-misayos-ui/styles'`（或 `bocchi-misayos-ui/styles/tokens.css`）。

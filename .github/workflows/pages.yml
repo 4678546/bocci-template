@@ -30,6 +30,11 @@ jobs:
         with:
           node-version: 20
 
+      - name: Install dependencies & build dist
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+
       - name: Sync CC0-1.0 textures (best effort)
         continue-on-error: true
         run: node scripts/sync-bocchi-assets.mjs ./public/bocchi
