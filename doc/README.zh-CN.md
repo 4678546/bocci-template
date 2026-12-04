@@ -1,4 +1,4 @@
-# Bocchi Misayos UI (`v2.0.0`)
+# Bocchi Misayos UI (`v2.0.1`)
 
 [English](../README.md) | **简体中文** | [日本語](./README.ja.md)
 
@@ -31,8 +31,9 @@
 ## 核心特性（与上游仓库动效 1:1 一致）
 
 - **`SplashUI` 开屏与共享元素转场（`createBocchiSplash`）**：`#1F1F1F` 深灰底、`destination-out` 精灵挖空圆角进度条（20 帧奔跑 `bocchi_loading.png`）、发光呼吸 `TAP TO START`，点击后 `logo.png` 沿 `cubic-bezier(0.9, 0, 0.1, 1)` 无缝飞入主菜单左上角。
-- **`Misayos` 杂志主舞台（`createMisayosStage`）**：`#07021C → #492F49` 纵向渐变、顶边齐平双色 `block1`、带投影与 7% `bocchi.png` 水印的渐变 `block3`、动态斜向虚线与局部收紧 48° 百叶窗（间距 `7 → 2`）、`SOCIAL  PHOBIA` + `BOCCHI / THE ROCK!` 海报排版、实时旋转黑胶唱片（`AlbumRenderer`）、纯白扩张贴纸描边与脚底支点呼吸立绘、9 颗二次贝塞尔方块，以及右侧 `#F5F5F5` 白灰抽屉（悬停展开并联动背景高斯模糊 + `1.05×` 缩放）。
+- **`Misayos` 杂志主舞台（`createMisayosStage`）**：`#07021C → #492F49` 纵向渐变、顶边齐平双色 `block1`、带投影与 7% `bocchi.png` 水印的渐变 `block3`、动态斜向虚线与局部收紧 48° 百叶窗（间距 `7 → 2`）、`SOCIAL  PHOBIA` + `BOCCHI / THE ROCK!` 海报排版、实时旋转黑胶唱片（`AlbumRenderer`）、纯白扩张贴纸描边与脚底支点呼吸立绘、9 颗二次贝塞尔方块，以及右侧 `#F5F5F5` 白灰抽屉（**同时支持悬停展开与点击固定**，`drawerTrigger: 'both' | 'hover' | 'click'`，固定时圆点呈 `#FC67A7` 粉色，支持点击外部遮罩收起，并联动背景高斯模糊 + `1.05×` 缩放）。
 - **`Poulsen` 白粉波普杂志舞台（`createPoulsenStage`）**：`#FFFFFF` / `#F567B4` / `#F198D3` 三色构图、18% 镜像 `gotoh.png` 背景、巨型 `HITORI` / `GOTO` 排版、日文注音 `後藤 ひとり`、`“ギターヒーロー”`、`FEBRUARY 21` 档案卡、双白框剧照（`gotoh_image_1/2.png`）与 5×8 渐隐点阵。
+- **中日英三语切换与主视觉保护（`en` / `zh-CN` / `ja-JP`）**：默认锁定 `BOCCHI / THE ROCK!`、`HITORI / GOTO` 等 1:1 上游海报图形字；抽屉菜单、Poulsen 按钮、`SplashUI` 提示语（`TAP TO START` / `点击任意处开始` / `タップして開始`）及预览栏支持通过 `locale`、`setLocale()` 或抽屉语言图标实时切换。
 - **链式贝塞尔时间轴（`BezierAnimation`）**：完整移植 26+ 上游缓动预设（`BezierControlPoints`）、`.then(next, triggerProgress)` 进度链式触发、`BreathingUtil` 与最近边缘飞入计算（`calculateStartPosition`）。
 - **纯 TS Vue 3 & React 18/19 预接入层**：提供可直接挂载的组件（`BocchiShowcase`、`BocchiMisayosStage`、`BocchiPoulsenStage`、`BocchiSplash`、`BocchiHairCubes`）、Hooks/Composables（`useBocchiStage`）及 `BocchiUIPlugin`。
 
@@ -79,8 +80,10 @@ import { createBocchiShowcase } from 'bocchi-misayos-ui'
 const showcase = createBocchiShowcase({
   container: document.getElementById('app')!,
   initialScene: 'misayos', // 或 'poulsen'
+  locale: 'zh-CN', // 'en' | 'zh-CN' | 'ja-JP'
   showSplash: true,
   assets: { baseUrl: '/bocchi' },
+  misayosOptions: { drawerTrigger: 'both' }, // 'both' | 'hover' | 'click'
   onAction: (id, item, scene) => console.log(scene, id, item)
 })
 showcase.mount()

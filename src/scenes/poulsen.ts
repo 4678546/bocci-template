@@ -1,6 +1,7 @@
 import { BezierAnimation, BezierControlPoints, clamp, lerp, rgba } from '../animation/bezier'
 import { calculateStartPosition } from '../animation/geometry'
 import { createTintedImageCanvas, loadBocchiImage } from '../assets/loader'
+import { getBocchiMessages, resolveBocchiLocale, type BocchiLocale } from '../i18n/messages'
 import {
   BOCCHI_FONT_DISPLAY,
   BOCCHI_FONT_JP,
@@ -15,6 +16,7 @@ import {
 export interface PoulsenStageOptions {
   container: HTMLElement
   assets?: BocchiAssetPaths
+  locale?: BocchiLocale
   firstName?: string
   lastName?: string
   japaneseName?: string
@@ -28,7 +30,7 @@ export interface PoulsenStageOptions {
   onAction?: (id: string, item: PoulsenMenuItem) => void
 }
 
-const DEFAULT_MENU_ITEMS: PoulsenMenuItem[] = [{ id: 'single', label: 'SinglePlayer' }]
+const DEFAULT_MENU_IDS = [{ id: 'single' }] as const
 const ENTRANCE_DURATION = 800
 const ANIM_OFFSET = 50
 const EASE_OUT_CUBIC = BezierControlPoints.CUBIC_OUT
@@ -47,16 +49,33 @@ interface PoulsenButtonBounds {
  */
 export function createPoulsenStage(options: PoulsenStageOptions): BocchiStageController {
   const assets = resolveBocchiAssets(options.assets)
-  const firstName = options.firstName ?? 'HITORI'
-  const lastName = options.lastName ?? 'GOTO'
-  const japaneseName = options.japaneseName ?? '後藤 ひとり'
-  const japaneseKana = options.japaneseKana ?? 'ご   とう'
-  const aliasText = options.aliasText ?? 'ギターヒーロー'
-  const infoTitle = options.infoTitle ?? 'FEBRUARY 21'
-  const infoLine1 = options.infoLine1 ?? '50 kg & 156 cm'
-  const infoLine2 = options.infoLine2 ?? 'Aqua eye'
-  const menuItems = options.menuItems ?? DEFAULT_MENU_ITEMS
+  let activeLocale: BocchiLocale = resolveBocchiLocale(options.locale)
   const logoDelayMs = options.logoDelayMs ?? 1000
+
+  function getResolvedTexts() {
+    const p = getBocchiMessages(activeLocale).poulsen
+    return {
+      firstName: options.firstName ?? p.firstName,
+      lastName: options.lastName ?? p.lastName,
+      japaneseName: options.japaneseName ?? p.japaneseName,
+      japaneseKana: options.japaneseKana ?? p.japaneseKana,
+      aliasText: options.aliasText ?? p.aliasText,
+      infoTitle: options.infoTitle ?? p.infoTitle,
+      infoLine1: options.infoLine1 ?? p.infoLine1,
+      infoLine2: options.infoLine2 ?? p.infoLine2
+    }
+  }
+
+  function buildLocalizedMenu(): PoulsenMenuItem[] {
+    const p = getBocchiMessages(activeLocale).poulsen.menu
+    return (
+      options.menuItems ??
+      DEFAULT_MENU_IDS.map((d) => ({
+        id: d.id,
+        label: p[d.id]
+      }))
+    )
+  }
 
   let canvas: HTMLCanvasElement | null = null
   let ctx: CanvasRenderingContext2D | null = null
@@ -72,7 +91,7 @@ export function createPoulsenStage(options: PoulsenStageOptions): BocchiStageCon
 
   let pointerX = -9999
   let pointerY = -9999
-  const buttonBounds: PoulsenButtonBounds[] = menuItems.map((item) => ({
+  const buttonBounds: PoulsenButtonBounds[] = buildLocalizedMenu().map((item) => ({
     item,
     x: 0,
     y: 0,
@@ -80,6 +99,13 @@ export function createPoulsenStage(options: PoulsenStageOptions): BocchiStageCon
     h: 0,
     hovered: false
   }))
+
+  function syncMenuLabels(): void {
+    const items = buildLocalizedMenu()
+    for (let i = 0; i < buttonBounds.length && i < items.length; i++) {
+      buttonBounds[i].item = items[i]
+    }
+  }
 
   // Animations matching upstream Map order 0..14
   let alphaAnimation: BezierAnimation<number>
@@ -242,6 +268,19 @@ export function createPoulsenStage(options: PoulsenStageOptions): BocchiStageCon
     const H = metrics.scaledHeight
     const scale = metrics.dpr * metrics.unitScale
 
+    const {
+      firstName,
+      lastName,
+      japaneseName,
+      japaneseKana,
+      aliasText,
+      infoTitle,
+      infoLine1,
+      infoLine2
+    } = getResolvedTexts()
+    const isCjkFirst = /[^\x00-\x7F]/.test(firstName)
+    const isCjkLast = /[^\x00-\x7F]/.test(lastName)
+
     const rect1Width = W * 0.412
     const rect1PosX = (W - rect1Width) / 2
     const rect3PosX = rect1PosX + rect1Width
@@ -286,13 +325,13 @@ export function createPoulsenStage(options: PoulsenStageOptions): BocchiStageCon
     ctx.fillRect(rect3PosX, stripY, W - rect3PosX, stripH)
 
     // === 2. BigFirstNameComponent ("HITORI" left) ===
-    const hitoriFontPx = bgFontSize * 0.552
+    const hitoriFontPx = bgFontSize * (isCjkFirst ? (firstName.length >= 3 ? 0.3 : 0.4) : 0.552)
     ctx.save()
     ctx.font = `900 ${hitoriFontPx}px ${BOCCHI_FONT_DISPLAY}`
     ctx.textBaseline = 'top'
     ctx.textAlign = 'left'
     const hitoriW = ctx.measureText(firstName).width
-    const hitoriFinalX = rect1PosX * 0.5
+    const hitoriFinalX = isCjkFirst ? Math.max(8, (rect1PosX - hitoriW) * 0.5) : rect1PosX * 0.5
     const hitoriFinalY = H * 0.2 + hitoriFontPx / 4
     const hitoriStart = calculateStartPosition(
       hitoriFinalX - hitoriW / 2,
@@ -313,18 +352,19 @@ export function createPoulsenStage(options: PoulsenStageOptions): BocchiStageCon
     ctx.restore()
 
     // === 3. BottomLastNameComponent ("HITORI" bottom) ===
+    const bottomFontPx = isCjkFirst ? bgFontSize * 0.76 : bgFontSize
     ctx.save()
-    ctx.font = `900 ${bgFontSize}px ${BOCCHI_FONT_DISPLAY}`
+    ctx.font = `900 ${bottomFontPx}px ${BOCCHI_FONT_DISPLAY}`
     ctx.textBaseline = 'top'
     ctx.textAlign = 'left'
     const botW = ctx.measureText(firstName).width
-    const botFinalX = rect1PosX - bgFontSize / 9
-    const botFinalY = stripY + stripH + bgFontSize / 4.7
+    const botFinalX = rect1PosX - bottomFontPx / 9
+    const botFinalY = stripY + stripH + bottomFontPx / 4.7
     const botStart = calculateStartPosition(
       botFinalX,
-      botFinalY - bgFontSize,
+      botFinalY - bottomFontPx,
       botW,
-      bgFontSize,
+      bottomFontPx,
       W,
       H,
       ANIM_OFFSET
@@ -334,29 +374,35 @@ export function createPoulsenStage(options: PoulsenStageOptions): BocchiStageCon
     ctx.fillText(
       firstName,
       lerp(botT, botStart.x, botFinalX),
-      lerp(botT, botStart.y + bgFontSize, botFinalY)
+      lerp(botT, botStart.y + bottomFontPx, botFinalY)
     )
+    ctx.restore()
 
     // === 4. BigLastNameComponent ("GOTO" x2) ===
+    const lastFontPx = isCjkLast ? bgFontSize * 0.8 : bgFontSize
+    ctx.save()
+    ctx.font = `900 ${lastFontPx}px ${BOCCHI_FONT_DISPLAY}`
+    ctx.textBaseline = 'top'
+    ctx.textAlign = 'left'
     const gotoW = ctx.measureText(lastName).width
     const spacingGoto = H * 0.045
-    const goto1X = rect1PosX - bgFontSize / 30
-    const goto1Y = bgFontSize / 4 + spacingGoto
+    const goto1X = rect1PosX - lastFontPx / 30
+    const goto1Y = lastFontPx / 4 + spacingGoto
     const goto1Start = calculateStartPosition(
       goto1X,
-      goto1Y - bgFontSize,
+      goto1Y - lastFontPx,
       gotoW,
-      bgFontSize,
+      lastFontPx,
       W,
       H,
       ANIM_OFFSET
     )
-    const goto2Y = goto1Y + bgFontSize * 1.25 + spacingGoto
+    const goto2Y = goto1Y + lastFontPx * 1.25 + spacingGoto
     const goto2Start = calculateStartPosition(
       goto1X,
-      goto2Y - bgFontSize,
+      goto2Y - lastFontPx,
       gotoW,
-      bgFontSize,
+      lastFontPx,
       W,
       H,
       ANIM_OFFSET
@@ -367,13 +413,13 @@ export function createPoulsenStage(options: PoulsenStageOptions): BocchiStageCon
     ctx.fillText(
       lastName,
       lerp(g1T, goto1Start.x, goto1X),
-      lerp(g1T, goto1Start.y + bgFontSize, goto1Y)
+      lerp(g1T, goto1Start.y + lastFontPx, goto1Y)
     )
     ctx.fillStyle = rgba(0xe95a9f, g2T)
     ctx.fillText(
       lastName,
       lerp(g2T, goto2Start.x, goto1X),
-      lerp(g2T, goto2Start.y + bgFontSize, goto2Y)
+      lerp(g2T, goto2Start.y + lastFontPx, goto2Y)
     )
     ctx.restore()
 
@@ -398,10 +444,12 @@ export function createPoulsenStage(options: PoulsenStageOptions): BocchiStageCon
 
     // === 6. ImagesBlockComponent ===
     const rect4W = bgFontSize * 1.25
-    const rect4X = rect1PosX + gotoW * 0.86 - rect4W / 2
+    const anchorGotoW = Math.max(gotoW, bgFontSize * 1.35)
     const rect4Y = goto1Y + bgFontSize
     const rect4H = stripH / 2
     const imgSqSize = H * 0.117
+    const maxRect4X = W - 16 - rect4W - imgSqSize
+    const rect4X = Math.min(maxRect4X, rect1PosX + anchorGotoW * 0.86 - rect4W / 2)
     const imgBlockW = rect4W + imgSqSize
     const imgBlockH = rect4Y + rect4H - goto1Y
     const imgBlockStart = calculateStartPosition(
@@ -509,21 +557,22 @@ export function createPoulsenStage(options: PoulsenStageOptions): BocchiStageCon
     ctx.restore()
 
     // === 9. AliasTextComponent ===
-    const aliasPx = bgFontSize * 0.221
-    const quotePx = aliasPx * 1.25
+    const aliasPx = bgFontSize * 0.175
+    const quotePx = aliasPx * 0.9
     ctx.save()
     ctx.font = `700 ${aliasPx}px ${BOCCHI_FONT_JP}`
     ctx.textBaseline = 'top'
     ctx.textAlign = 'left'
     const aliasW = ctx.measureText(aliasText).width
-    const aliasX = rect3PosX + 4
-    const aliasY = H * 0.515
-    const aliasMinY = aliasY - aliasPx - quotePx
+    const aliasScaleX = aliasText.length <= 5 ? 0.85 : 0.68
+    const aliasX = rect3PosX + 6 + quotePx * 0.55
+    const aliasY = Math.max(H * 0.506, rect4Y + rect4H + 6)
+    const aliasMinY = aliasY - quotePx * 0.2
     const aliasStart = calculateStartPosition(
       aliasX,
       aliasMinY,
       aliasW,
-      aliasPx * 3 + quotePx,
+      aliasPx * 1.5,
       W,
       H,
       ANIM_OFFSET
@@ -534,16 +583,16 @@ export function createPoulsenStage(options: PoulsenStageOptions): BocchiStageCon
       ctx.translate(lerp(alT, aliasStart.x, aliasX) - aliasX, lerp(alT, aliasStart.y, aliasMinY) - aliasMinY)
       const pivX = aliasX + aliasW / 2
       ctx.translate(pivX, aliasY)
-      ctx.scale(0.68, 1)
+      ctx.scale(aliasScaleX, 1)
       ctx.translate(-pivX, -aliasY)
 
       ctx.fillStyle = '#FFFFFF'
       ctx.font = `700 ${quotePx}px ${BOCCHI_FONT_JP}`
-      ctx.fillText('“', aliasX, aliasY - aliasPx - quotePx / 4)
+      ctx.fillText('“', aliasX - quotePx * 0.72, aliasY - quotePx * 0.15)
       ctx.font = `700 ${aliasPx}px ${BOCCHI_FONT_JP}`
       ctx.fillText(aliasText, aliasX, aliasY)
       ctx.font = `700 ${quotePx}px ${BOCCHI_FONT_JP}`
-      ctx.fillText('”', aliasX + aliasW - aliasPx, aliasY + aliasPx * 2 - quotePx / 4)
+      ctx.fillText('”', aliasX + aliasW + 2, aliasY + aliasPx * 0.12)
     }
     ctx.restore()
 
@@ -727,10 +776,16 @@ export function createPoulsenStage(options: PoulsenStageOptions): BocchiStageCon
     ctx = null
   }
 
+  function setLocale(locale: BocchiLocale): void {
+    activeLocale = resolveBocchiLocale(locale)
+    syncMenuLabels()
+  }
+
   return {
     mount,
     unmount,
     replayEntrance,
-    resize
+    resize,
+    setLocale
   }
 }

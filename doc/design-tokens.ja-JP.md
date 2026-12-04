@@ -1,8 +1,8 @@
-# デザイントークン＆上流カラー仕様（`v2.0.0`）
+# デザイントークン＆上流カラー仕様（`v2.0.1`）
 
 [English](./design-tokens.en.md) | [简体中文](./design-tokens.zh-CN.md) | **日本語**
 
-`bocchi-misayos-ui@2.0.0` のカラー定数および CSS 変数は上流リポジトリ **[`baier233/bocchi-template-1.21.5`](https://github.com/baier233/bocchi-template-1.21.5)** と 1:1 で一致しています。
+`bocchi-misayos-ui@2.0.1` のカラー定数および CSS 変数は上流リポジトリ **[`baier233/bocchi-template-1.21.5`](https://github.com/baier233/bocchi-template-1.21.5)** と 1:1 で一致しています。
 
 ## 1. 上流シーンパレット（`BOCCHI_UPSTREAM_PALETTE`）
 

@@ -64,8 +64,8 @@
       cursor: pointer;
       transition: background-color 0.16s ease, color 0.16s ease;
     }
-    .dock-btn:hover {
-      background: rgba(252, 103, 167, 0.22);
+    .dock-btn:hover:not(.active) {
+      background: rgba(255, 255, 255, 0.14);
       color: #ffffff;
     }
     .dock-btn.active {
@@ -144,6 +144,10 @@
     <button type="button" class="dock-btn" data-scene="misayos">Misayos</button>
     <button type="button" class="dock-btn" data-scene="poulsen">Poulsen</button>
     <span class="dock-sep" aria-hidden="true"></span>
+    <button type="button" class="dock-btn" data-lang="en">EN</button>
+    <button type="button" class="dock-btn" data-lang="zh-CN">中文</button>
+    <button type="button" class="dock-btn" data-lang="ja-JP">日本語</button>
+    <span class="dock-sep" aria-hidden="true"></span>
     <button id="replaySplashBtn" type="button" class="dock-btn">Replay Splash</button>
     <button id="replayIntroBtn" type="button" class="dock-btn">Replay Intro</button>
   </div>
@@ -168,10 +172,23 @@
       throw new Error('Preview requires HTTP server for ESM imports.')
     }
 
-    import { createBocchiShowcase, createBocchiSplash } from '../dist/index.js'
+    import {
+      BOCCHI_LOCALE_LABELS,
+      createBocchiShowcase,
+      createBocchiSplash,
+      getBocchiMessages,
+      resolveBocchiLocale
+    } from '../dist/index.js'
 
     const params = new URLSearchParams(window.location.search)
     const initialScene = params.get('scene') === 'poulsen' ? 'poulsen' : 'misayos'
+    const langParam = params.get('lang')
+    let activeLocale = resolveBocchiLocale(langParam || navigator.language || 'en')
+    const drawerParam = params.get('drawer')
+    const drawerTrigger =
+      drawerParam === 'hover' || drawerParam === 'click' || drawerParam === 'both'
+        ? drawerParam
+        : 'both'
     const showSplash = params.get('splash') !== '0'
     const splashProgressParam = params.get('splashProgress')
     if (params.get('dock') === '0') {
@@ -196,17 +213,44 @@
     }
 
     const sceneButtons = Array.from(document.querySelectorAll('[data-scene]'))
+    const langButtons = Array.from(document.querySelectorAll('[data-lang]'))
+    const replaySplashBtn = document.getElementById('replaySplashBtn')
+    const replayIntroBtn = document.getElementById('replayIntroBtn')
+
     function syncActiveButton(scene) {
       for (const btn of sceneButtons) {
         btn.classList.toggle('active', btn.dataset.scene === scene)
       }
     }
 
+    function syncLocaleUI(locale) {
+      activeLocale = resolveBocchiLocale(locale)
+      const msgs = getBocchiMessages(activeLocale)
+      document.documentElement.lang = activeLocale
+      document.title = msgs.pageTitle
+      for (const btn of langButtons) {
+        btn.classList.toggle('active', btn.dataset.lang === activeLocale)
+      }
+      const misayosBtn = document.querySelector('[data-scene="misayos"]')
+      const poulsenBtn = document.querySelector('[data-scene="poulsen"]')
+      if (misayosBtn) misayosBtn.textContent = msgs.preview.sceneMisayos
+      if (poulsenBtn) poulsenBtn.textContent = msgs.preview.scenePoulsen
+      if (replaySplashBtn) replaySplashBtn.textContent = msgs.preview.replaySplash
+      if (replayIntroBtn) replayIntroBtn.textContent = msgs.preview.replayIntro
+
+      const url = new URL(window.location.href)
+      url.searchParams.set('lang', activeLocale)
+      window.history.replaceState({}, '', url)
+    }
+
+    syncLocaleUI(activeLocale)
+
     let showcase = null
     if (splashProgressParam !== null) {
       const splash = createBocchiSplash({
         container: document.getElementById('stageRoot'),
         assets: { baseUrl: '../public/bocchi' },
+        locale: activeLocale,
         autoStart: true
       })
       splash.mount()
@@ -215,17 +259,27 @@
       showcase = createBocchiShowcase({
         container: document.getElementById('stageRoot'),
         initialScene,
+        locale: activeLocale,
         showSplash,
         assets: { baseUrl: '../public/bocchi' },
+        misayosOptions: { drawerTrigger },
         onSceneChange: (scene) => {
           syncActiveButton(scene)
           const url = new URL(window.location.href)
           url.searchParams.set('scene', scene)
           window.history.replaceState({}, '', url)
         },
+        onLocaleChange: (locale) => {
+          syncLocaleUI(locale)
+        },
         onAction: (id, item, scene) => {
+          const msgs = getBocchiMessages(activeLocale)
+          if (id === 'lang') {
+            showToast(`${msgs.preview.localeSwitched} ${BOCCHI_LOCALE_LABELS[activeLocale]}`)
+            return
+          }
           const label = 'label' in item && item.label ? item.label : id
-          showToast(`[${scene}] Clicked: ${label} (${id})`)
+          showToast(`[${scene}] ${msgs.preview.clickedLabel}: ${label} (${id})`)
         }
       })
 
@@ -242,11 +296,21 @@
       })
     }
 
-    document.getElementById('replaySplashBtn').addEventListener('click', () => {
+    for (const btn of langButtons) {
+      btn.addEventListener('click', () => {
+        const nextLocale = resolveBocchiLocale(btn.dataset.lang)
+        syncLocaleUI(nextLocale)
+        showcase?.setLocale(nextLocale)
+        const msgs = getBocchiMessages(nextLocale)
+        showToast(`${msgs.preview.localeSwitched} ${BOCCHI_LOCALE_LABELS[nextLocale]}`)
+      })
+    }
+
+    replaySplashBtn.addEventListener('click', () => {
       showcase?.replaySplash()
     })
 
-    document.getElementById('replayIntroBtn').addEventListener('click', () => {
+    replayIntroBtn.addEventListener('click', () => {
       showcase?.replayEntrance()
     })
   </script>

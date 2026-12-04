@@ -1,4 +1,5 @@
 import type { BocchiIconName } from '../assets/icons'
+import type { BocchiLocale } from '../i18n/messages'
 
 export type BocchiSceneMode = 'misayos' | 'poulsen'
 
@@ -113,4 +114,5 @@ export interface BocchiStageController {
   unmount(): void
   replayEntrance(): void
   resize(): void
+  setLocale(locale: BocchiLocale): void
 }

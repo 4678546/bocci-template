@@ -8,6 +8,7 @@ import {
   type ForwardRefExoticComponent,
   type RefAttributes
 } from 'react'
+import { resolveBocchiLocale, type BocchiLocale } from '../../src/i18n/messages'
 import { createBocchiShowcase, type BocchiShowcaseOptions } from '../../src/scenes/app'
 import { createMisayosStage, type MisayosStageOptions } from '../../src/scenes/misayos'
 import { createPoulsenStage, type PoulsenStageOptions } from '../../src/scenes/poulsen'
@@ -17,6 +18,8 @@ import type { BocchiSceneMode, BocchiStageController } from '../../src/scenes/ty
 export interface BocchiShowcaseHandle {
   setScene(scene: BocchiSceneMode): void
   getScene(): BocchiSceneMode
+  setLocale(locale: BocchiLocale): void
+  getLocale(): BocchiLocale
   replaySplash(): void
   replayEntrance(): void
 }
@@ -24,12 +27,14 @@ export interface BocchiShowcaseHandle {
 export interface BocchiStageHandle {
   replayEntrance(): void
   resize(): void
+  setLocale(locale: BocchiLocale): void
 }
 
 export interface BocchiSplashHandle {
   replay(): void
   setProgress(progress01: number): void
   triggerFadeOut(): void
+  setLocale(locale: BocchiLocale): void
 }
 
 export type BocchiShowcaseProps = Omit<BocchiShowcaseOptions, 'container' | 'initialScene'> & {
@@ -73,8 +78,10 @@ export const BocchiShowcase: ForwardRefExoticComponent<
   const controllerRef = useRef<ReturnType<typeof createBocchiShowcase> | null>(null)
   const onActionRef = useRef(props.onAction)
   const onSceneChangeRef = useRef(props.onSceneChange)
+  const onLocaleChangeRef = useRef(props.onLocaleChange)
   onActionRef.current = props.onAction
   onSceneChangeRef.current = props.onSceneChange
+  onLocaleChangeRef.current = props.onLocaleChange
 
   useEffect(() => {
     const el = containerRef.current
@@ -82,13 +89,16 @@ export const BocchiShowcase: ForwardRefExoticComponent<
     const ctrl = createBocchiShowcase({
       container: el,
       initialScene: props.scene ?? 'misayos',
+      locale: props.locale,
       showSplash: props.showSplash,
       splashDurationMs: props.splashDurationMs,
       tapToStartText: props.tapToStartText,
       assets: props.assets,
+      autoCycleLocaleOnLangAction: props.autoCycleLocaleOnLangAction,
       misayosOptions: props.misayosOptions,
       poulsenOptions: props.poulsenOptions,
       onSceneChange: (next) => onSceneChangeRef.current?.(next),
+      onLocaleChange: (next) => onLocaleChangeRef.current?.(next),
       onAction: (id, item, scene) => onActionRef.current?.(id, item, scene)
     })
     controllerRef.current = ctrl
@@ -107,15 +117,23 @@ export const BocchiShowcase: ForwardRefExoticComponent<
     }
   }, [props.scene])
 
+  useEffect(() => {
+    if (props.locale && controllerRef.current) {
+      controllerRef.current.setLocale(props.locale)
+    }
+  }, [props.locale])
+
   useImperativeHandle(
     ref,
     () => ({
       setScene: (scene) => controllerRef.current?.setScene(scene),
       getScene: () => controllerRef.current?.getScene() ?? props.scene ?? 'misayos',
+      setLocale: (locale) => controllerRef.current?.setLocale(locale),
+      getLocale: () => controllerRef.current?.getLocale() ?? resolveBocchiLocale(props.locale),
       replaySplash: () => controllerRef.current?.replaySplash(),
       replayEntrance: () => controllerRef.current?.replayEntrance()
     }),
-    [props.scene]
+    [props.scene, props.locale]
   )
 
   return createElement('div', {
@@ -151,11 +169,18 @@ export const BocchiMisayosStage: ForwardRefExoticComponent<
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  useEffect(() => {
+    if (props.locale && stageRef.current) {
+      stageRef.current.setLocale(props.locale)
+    }
+  }, [props.locale])
+
   useImperativeHandle(
     ref,
     () => ({
       replayEntrance: () => stageRef.current?.replayEntrance(),
-      resize: () => stageRef.current?.resize()
+      resize: () => stageRef.current?.resize(),
+      setLocale: (locale) => stageRef.current?.setLocale(locale)
     }),
     []
   )
@@ -193,11 +218,18 @@ export const BocchiPoulsenStage: ForwardRefExoticComponent<
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  useEffect(() => {
+    if (props.locale && stageRef.current) {
+      stageRef.current.setLocale(props.locale)
+    }
+  }, [props.locale])
+
   useImperativeHandle(
     ref,
     () => ({
       replayEntrance: () => stageRef.current?.replayEntrance(),
-      resize: () => stageRef.current?.resize()
+      resize: () => stageRef.current?.resize(),
+      setLocale: (locale) => stageRef.current?.setLocale(locale)
     }),
     []
   )
@@ -238,12 +270,19 @@ export const BocchiSplash: ForwardRefExoticComponent<
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  useEffect(() => {
+    if (props.locale && splashRef.current) {
+      splashRef.current.setLocale(props.locale)
+    }
+  }, [props.locale])
+
   useImperativeHandle(
     ref,
     () => ({
       replay: () => splashRef.current?.replay(),
       setProgress: (p) => splashRef.current?.setProgress(p),
-      triggerFadeOut: () => splashRef.current?.triggerFadeOut()
+      triggerFadeOut: () => splashRef.current?.triggerFadeOut(),
+      setLocale: (locale) => splashRef.current?.setLocale(locale)
     }),
     []
   )

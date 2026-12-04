@@ -1,6 +1,6 @@
 {
   "name": "bocchi-misayos-ui",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "1:1 pure TypeScript Canvas 2D UI & chained cubic-bezier motion engine matching baier233/bocchi-template-1.21.5 (SplashUI + Misayos + Poulsen), with pure TS Vue 3 and React 18/19 pre-integration.",
   "type": "module",
   "main": "./dist/index.js",

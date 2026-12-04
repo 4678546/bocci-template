@@ -8,6 +8,7 @@ import {
 } from '../animation/bezier'
 import { drawRoundedRectPath } from '../animation/geometry'
 import { createTintedImageCanvas, loadBocchiImage } from '../assets/loader'
+import { getBocchiMessages, resolveBocchiLocale, type BocchiLocale } from '../i18n/messages'
 import {
   BOCCHI_FONT_DISPLAY,
   computeFrameMetrics,
@@ -19,6 +20,7 @@ import {
 export interface BocchiSplashOptions {
   container?: HTMLElement
   assets?: BocchiAssetPaths
+  locale?: BocchiLocale
   tapToStartText?: string
   durationMs?: number
   autoStart?: boolean
@@ -32,6 +34,7 @@ export interface BocchiSplashController {
   replay(): void
   setProgress(progress01: number): void
   triggerFadeOut(): void
+  setLocale(locale: BocchiLocale): void
 }
 
 const BRAND_BG = '#1F1F1F'
@@ -48,7 +51,7 @@ const LOADING_FRAME_INTERVAL_MS = 1000 / 20
  */
 export function createBocchiSplash(options: BocchiSplashOptions = {}): BocchiSplashController {
   const assets = resolveBocchiAssets(options.assets)
-  const tapText = options.tapToStartText ?? 'TAP TO START'
+  let activeLocale: BocchiLocale = resolveBocchiLocale(options.locale)
   const durationMs = options.durationMs ?? 1350
   const autoStart = options.autoStart ?? true
 
@@ -261,6 +264,7 @@ export function createBocchiSplash(options: BocchiSplashOptions = {}): BocchiSpl
     }
 
     if (progressAnim && breathingText) {
+      const tapText = options.tapToStartText ?? getBocchiMessages(activeLocale).splashTapToStart
       const textAlpha = progressAnim.getCurrentValue() * breathingText.getCurrentValue(now)
       if (textAlpha > 0.004) {
         ctx.save()
@@ -387,11 +391,16 @@ export function createBocchiSplash(options: BocchiSplashOptions = {}): BocchiSpl
     }
   }
 
+  function setLocale(locale: BocchiLocale): void {
+    activeLocale = resolveBocchiLocale(locale)
+  }
+
   return {
     mount,
     unmount,
     replay,
     setProgress,
-    triggerFadeOut
+    triggerFadeOut,
+    setLocale
   }
 }

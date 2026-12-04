@@ -8,8 +8,13 @@ import {
   type DefineComponent,
   type PropType
 } from 'vue'
+import { resolveBocchiLocale, type BocchiLocale } from '../../src/i18n/messages'
 import { createBocchiShowcase, type BocchiShowcaseController } from '../../src/scenes/app'
-import { createMisayosStage, type MisayosStageOptions } from '../../src/scenes/misayos'
+import {
+  createMisayosStage,
+  type MisayosDrawerTrigger,
+  type MisayosStageOptions
+} from '../../src/scenes/misayos'
 import { createPoulsenStage, type PoulsenStageOptions } from '../../src/scenes/poulsen'
 import { createBocchiSplash, type BocchiSplashController } from '../../src/scenes/splash'
 import type {
@@ -23,16 +28,20 @@ import type {
 
 export interface BocchiShowcaseProps {
   scene?: BocchiSceneMode
+  locale?: BocchiLocale
   showSplash?: boolean
   splashDurationMs?: number
   tapToStartText?: string
   assets?: BocchiAssetPaths
-  misayosOptions?: Omit<MisayosStageOptions, 'container' | 'assets' | 'logoDelayMs' | 'onAction'>
-  poulsenOptions?: Omit<PoulsenStageOptions, 'container' | 'assets' | 'logoDelayMs' | 'onAction'>
+  autoCycleLocaleOnLangAction?: boolean
+  misayosOptions?: Omit<MisayosStageOptions, 'container' | 'assets' | 'locale' | 'logoDelayMs' | 'onAction'>
+  poulsenOptions?: Omit<PoulsenStageOptions, 'container' | 'assets' | 'locale' | 'logoDelayMs' | 'onAction'>
 }
 
 export interface BocchiMisayosStageProps {
   assets?: BocchiAssetPaths
+  locale?: BocchiLocale
+  drawerTrigger?: MisayosDrawerTrigger
   brandTitle?: string
   version?: string
   branchLabel?: string
@@ -49,6 +58,7 @@ export interface BocchiMisayosStageProps {
 
 export interface BocchiPoulsenStageProps {
   assets?: BocchiAssetPaths
+  locale?: BocchiLocale
   firstName?: string
   lastName?: string
   japaneseName?: string
@@ -63,6 +73,7 @@ export interface BocchiPoulsenStageProps {
 
 export interface BocchiSplashProps {
   assets?: BocchiAssetPaths
+  locale?: BocchiLocale
   tapToStartText?: string
   durationMs?: number
   autoStart?: boolean
@@ -83,14 +94,16 @@ export const BocchiShowcase: DefineComponent<BocchiShowcaseProps> = defineCompon
   name: 'BocchiShowcase',
   props: {
     scene: { type: String as PropType<BocchiSceneMode>, default: 'misayos' },
+    locale: { type: String as PropType<BocchiLocale>, default: 'en' },
     showSplash: { type: Boolean, default: true },
     splashDurationMs: { type: Number, default: undefined },
     tapToStartText: { type: String, default: undefined },
     assets: { type: Object as PropType<BocchiAssetPaths>, default: undefined },
+    autoCycleLocaleOnLangAction: { type: Boolean, default: true },
     misayosOptions: { type: Object, default: undefined },
     poulsenOptions: { type: Object, default: undefined }
   },
-  emits: ['sceneChange', 'action'],
+  emits: ['sceneChange', 'localeChange', 'action'],
   setup(
     props: BocchiShowcaseProps,
     ctx: {
@@ -106,13 +119,16 @@ export const BocchiShowcase: DefineComponent<BocchiShowcaseProps> = defineCompon
       controller = createBocchiShowcase({
         container: containerRef.value,
         initialScene: props.scene ?? 'misayos',
+        locale: props.locale,
         showSplash: props.showSplash ?? true,
         splashDurationMs: props.splashDurationMs,
         tapToStartText: props.tapToStartText,
         assets: props.assets,
+        autoCycleLocaleOnLangAction: props.autoCycleLocaleOnLangAction,
         misayosOptions: props.misayosOptions,
         poulsenOptions: props.poulsenOptions,
         onSceneChange: (next) => ctx.emit('sceneChange', next),
+        onLocaleChange: (next) => ctx.emit('localeChange', next),
         onAction: (id, item, scene) => ctx.emit('action', id, item, scene)
       })
       controller.mount()
@@ -127,6 +143,15 @@ export const BocchiShowcase: DefineComponent<BocchiShowcaseProps> = defineCompon
       }
     )
 
+    watch(
+      () => props.locale,
+      (next) => {
+        if (next && controller) {
+          controller.setLocale(next)
+        }
+      }
+    )
+
     onUnmounted(() => {
       controller?.unmount()
       controller = null
@@ -135,6 +160,8 @@ export const BocchiShowcase: DefineComponent<BocchiShowcaseProps> = defineCompon
     ctx.expose({
       setScene: (scene: BocchiSceneMode) => controller?.setScene(scene),
       getScene: () => controller?.getScene() ?? props.scene ?? 'misayos',
+      setLocale: (locale: BocchiLocale) => controller?.setLocale(locale),
+      getLocale: () => controller?.getLocale() ?? resolveBocchiLocale(props.locale),
       replaySplash: () => controller?.replaySplash(),
       replayEntrance: () => controller?.replayEntrance()
     })
@@ -150,6 +177,8 @@ export const BocchiMisayosStage: DefineComponent<BocchiMisayosStageProps> =
     name: 'BocchiMisayosStage',
     props: {
       assets: { type: Object as PropType<BocchiAssetPaths>, default: undefined },
+      locale: { type: String as PropType<BocchiLocale>, default: 'en' },
+      drawerTrigger: { type: String as PropType<MisayosDrawerTrigger>, default: undefined },
       brandTitle: { type: String, default: undefined },
       version: { type: String, default: undefined },
       branchLabel: { type: String, default: undefined },
@@ -179,6 +208,8 @@ export const BocchiMisayosStage: DefineComponent<BocchiMisayosStageProps> =
         stage = createMisayosStage({
           container: containerRef.value,
           assets: props.assets,
+          locale: props.locale,
+          drawerTrigger: props.drawerTrigger,
           brandTitle: props.brandTitle,
           version: props.version,
           branchLabel: props.branchLabel,
@@ -196,6 +227,15 @@ export const BocchiMisayosStage: DefineComponent<BocchiMisayosStageProps> =
         stage.mount()
       })
 
+      watch(
+        () => props.locale,
+        (next) => {
+          if (next && stage) {
+            stage.setLocale(next)
+          }
+        }
+      )
+
       onUnmounted(() => {
         stage?.unmount()
         stage = null
@@ -203,7 +243,8 @@ export const BocchiMisayosStage: DefineComponent<BocchiMisayosStageProps> =
 
       ctx.expose({
         replayEntrance: () => stage?.replayEntrance(),
-        resize: () => stage?.resize()
+        resize: () => stage?.resize(),
+        setLocale: (locale: BocchiLocale) => stage?.setLocale(locale)
       })
 
       return () => h('div', { ref: containerRef, style: CONTAINER_STYLE })
@@ -215,6 +256,7 @@ export const BocchiPoulsenStage: DefineComponent<BocchiPoulsenStageProps> =
     name: 'BocchiPoulsenStage',
     props: {
       assets: { type: Object as PropType<BocchiAssetPaths>, default: undefined },
+      locale: { type: String as PropType<BocchiLocale>, default: 'en' },
       firstName: { type: String, default: undefined },
       lastName: { type: String, default: undefined },
       japaneseName: { type: String, default: undefined },
@@ -242,6 +284,7 @@ export const BocchiPoulsenStage: DefineComponent<BocchiPoulsenStageProps> =
         stage = createPoulsenStage({
           container: containerRef.value,
           assets: props.assets,
+          locale: props.locale,
           firstName: props.firstName,
           lastName: props.lastName,
           japaneseName: props.japaneseName,
@@ -257,6 +300,15 @@ export const BocchiPoulsenStage: DefineComponent<BocchiPoulsenStageProps> =
         stage.mount()
       })
 
+      watch(
+        () => props.locale,
+        (next) => {
+          if (next && stage) {
+            stage.setLocale(next)
+          }
+        }
+      )
+
       onUnmounted(() => {
         stage?.unmount()
         stage = null
@@ -264,7 +316,8 @@ export const BocchiPoulsenStage: DefineComponent<BocchiPoulsenStageProps> =
 
       ctx.expose({
         replayEntrance: () => stage?.replayEntrance(),
-        resize: () => stage?.resize()
+        resize: () => stage?.resize(),
+        setLocale: (locale: BocchiLocale) => stage?.setLocale(locale)
       })
 
       return () => h('div', { ref: containerRef, style: CONTAINER_STYLE })
@@ -275,6 +328,7 @@ export const BocchiSplash: DefineComponent<BocchiSplashProps> = defineComponent<
   name: 'BocchiSplash',
   props: {
     assets: { type: Object as PropType<BocchiAssetPaths>, default: undefined },
+    locale: { type: String as PropType<BocchiLocale>, default: 'en' },
     tapToStartText: { type: String, default: undefined },
     durationMs: { type: Number, default: undefined },
     autoStart: { type: Boolean, default: true }
@@ -295,6 +349,7 @@ export const BocchiSplash: DefineComponent<BocchiSplashProps> = defineComponent<
       splash = createBocchiSplash({
         container: containerRef.value,
         assets: props.assets,
+        locale: props.locale,
         tapToStartText: props.tapToStartText,
         durationMs: props.durationMs,
         autoStart: props.autoStart ?? true,
@@ -304,6 +359,15 @@ export const BocchiSplash: DefineComponent<BocchiSplashProps> = defineComponent<
       splash.mount()
     })
 
+    watch(
+      () => props.locale,
+      (next) => {
+        if (next && splash) {
+          splash.setLocale(next)
+        }
+      }
+    )
+
     onUnmounted(() => {
       splash?.unmount()
       splash = null
@@ -312,7 +376,8 @@ export const BocchiSplash: DefineComponent<BocchiSplashProps> = defineComponent<
     ctx.expose({
       replay: () => splash?.replay(),
       setProgress: (p: number) => splash?.setProgress(p),
-      triggerFadeOut: () => splash?.triggerFadeOut()
+      triggerFadeOut: () => splash?.triggerFadeOut(),
+      setLocale: (locale: BocchiLocale) => splash?.setLocale(locale)
     })
 
     return () => h('div', { ref: containerRef, style: CONTAINER_STYLE })

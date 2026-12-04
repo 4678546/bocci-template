@@ -1,3 +1,4 @@
+import { getNextBocchiLocale, resolveBocchiLocale, type BocchiLocale } from '../i18n/messages'
 import { createMisayosStage, type MisayosStageOptions } from './misayos'
 import { createPoulsenStage, type PoulsenStageOptions } from './poulsen'
 import { createBocchiSplash, type BocchiSplashController } from './splash'
@@ -13,13 +14,16 @@ import type {
 export interface BocchiShowcaseOptions {
   container: HTMLElement
   initialScene?: BocchiSceneMode
+  locale?: BocchiLocale
   showSplash?: boolean
   splashDurationMs?: number
   tapToStartText?: string
   assets?: BocchiAssetPaths
-  misayosOptions?: Omit<MisayosStageOptions, 'container' | 'assets' | 'logoDelayMs' | 'onAction'>
-  poulsenOptions?: Omit<PoulsenStageOptions, 'container' | 'assets' | 'logoDelayMs' | 'onAction'>
+  autoCycleLocaleOnLangAction?: boolean
+  misayosOptions?: Omit<MisayosStageOptions, 'container' | 'assets' | 'locale' | 'logoDelayMs' | 'onAction'>
+  poulsenOptions?: Omit<PoulsenStageOptions, 'container' | 'assets' | 'locale' | 'logoDelayMs' | 'onAction'>
   onSceneChange?: (scene: BocchiSceneMode) => void
+  onLocaleChange?: (locale: BocchiLocale) => void
   onAction?: (
     id: string,
     item: MisayosMenuItem | MisayosIconItem | PoulsenMenuItem,
@@ -32,6 +36,8 @@ export interface BocchiShowcaseController {
   unmount(): void
   setScene(scene: BocchiSceneMode): void
   getScene(): BocchiSceneMode
+  setLocale(locale: BocchiLocale): void
+  getLocale(): BocchiLocale
   replaySplash(): void
   replayEntrance(): void
 }
@@ -41,9 +47,24 @@ export interface BocchiShowcaseController {
  */
 export function createBocchiShowcase(options: BocchiShowcaseOptions): BocchiShowcaseController {
   let activeScene: BocchiSceneMode = options.initialScene ?? 'misayos'
+  let activeLocale: BocchiLocale = resolveBocchiLocale(options.locale)
+  const autoCycleLang = options.autoCycleLocaleOnLangAction ?? true
   let mounted = false
   let stage: BocchiStageController | null = null
   let splash: BocchiSplashController | null = null
+
+  function handleAction(
+    id: string,
+    item: MisayosMenuItem | MisayosIconItem | PoulsenMenuItem,
+    scene: BocchiSceneMode
+  ): void {
+    if (id === 'lang' && autoCycleLang) {
+      const next = getNextBocchiLocale(activeLocale)
+      setLocale(next)
+      options.onLocaleChange?.(next)
+    }
+    options.onAction?.(id, item, scene)
+  }
 
   function mountStage(logoDelayMs: number): void {
     stage?.unmount()
@@ -52,16 +73,18 @@ export function createBocchiShowcase(options: BocchiShowcaseOptions): BocchiShow
         ...options.misayosOptions,
         container: options.container,
         assets: options.assets,
+        locale: activeLocale,
         logoDelayMs,
-        onAction: (id, item) => options.onAction?.(id, item, 'misayos')
+        onAction: (id, item) => handleAction(id, item, 'misayos')
       })
     } else {
       stage = createPoulsenStage({
         ...options.poulsenOptions,
         container: options.container,
         assets: options.assets,
+        locale: activeLocale,
         logoDelayMs,
-        onAction: (id, item) => options.onAction?.(id, item, 'poulsen')
+        onAction: (id, item) => handleAction(id, item, 'poulsen')
       })
     }
     stage.mount()
@@ -75,6 +98,7 @@ export function createBocchiShowcase(options: BocchiShowcaseOptions): BocchiShow
     splash = createBocchiSplash({
       container: options.container,
       assets: options.assets,
+      locale: activeLocale,
       durationMs: options.splashDurationMs,
       tapToStartText: options.tapToStartText,
       autoStart: true,
@@ -118,6 +142,16 @@ export function createBocchiShowcase(options: BocchiShowcaseOptions): BocchiShow
     return activeScene
   }
 
+  function setLocale(locale: BocchiLocale): void {
+    activeLocale = resolveBocchiLocale(locale)
+    splash?.setLocale(activeLocale)
+    stage?.setLocale(activeLocale)
+  }
+
+  function getLocale(): BocchiLocale {
+    return activeLocale
+  }
+
   function replaySplash(): void {
     if (!mounted) return
     startSplashFlow()
@@ -132,6 +166,8 @@ export function createBocchiShowcase(options: BocchiShowcaseOptions): BocchiShow
     unmount,
     setScene,
     getScene,
+    setLocale,
+    getLocale,
     replaySplash,
     replayEntrance
   }

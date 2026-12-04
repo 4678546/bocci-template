@@ -1,8 +1,8 @@
-# Design Tokens & Upstream Palette (`v2.0.0`)
+# Design Tokens & Upstream Palette (`v2.0.1`)
 
 **English** | [简体中文](./design-tokens.zh-CN.md) | [日本語](./design-tokens.ja-JP.md)
 
-All palette constants and CSS variables in `bocchi-misayos-ui@2.0.0` match **[`baier233/bocchi-template-1.21.5`](https://github.com/baier233/bocchi-template-1.21.5)** 1:1.
+All palette constants and CSS variables in `bocchi-misayos-ui@2.0.1` match **[`baier233/bocchi-template-1.21.5`](https://github.com/baier233/bocchi-template-1.21.5)** 1:1.
 
 ## 1. Upstream Scene Palette (`BOCCHI_UPSTREAM_PALETTE`)
 

@@ -1,8 +1,8 @@
-# Chained Bezier Motion & Canvas Pipeline (`v2.0.0`)
+# Chained Bezier Motion & Canvas Pipeline (`v2.0.1`)
 
 **English** | [简体中文](./motion-performance.zh-CN.md) | [日本語](./motion-performance.ja-JP.md)
 
-`bocchi-misayos-ui@2.0.0` reproduces the exact animation architecture of **[`baier233/bocchi-template-1.21.5`](https://github.com/baier233/bocchi-template-1.21.5)** in pure TypeScript + Canvas 2D.
+`bocchi-misayos-ui@2.0.1` reproduces the exact animation architecture of **[`baier233/bocchi-template-1.21.5`](https://github.com/baier233/bocchi-template-1.21.5)** in pure TypeScript + Canvas 2D.
 
 ## 1. Chained `BezierAnimation` Timeline
 

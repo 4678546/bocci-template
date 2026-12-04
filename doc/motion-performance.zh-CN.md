@@ -1,8 +1,8 @@
-# 链式贝塞尔动效与渲染管线（`v2.0.0`）
+# 链式贝塞尔动效与渲染管线（`v2.0.1`）
 
 [English](./motion-performance.en.md) | **简体中文** | [日本語](./motion-performance.ja-JP.md)
 
-`bocchi-misayos-ui@2.0.0` 在纯 TypeScript + Canvas 2D 中 1:1 复刻了上游仓库 **[`baier233/bocchi-template-1.21.5`](https://github.com/baier233/bocchi-template-1.21.5)** 的全部动效管线。
+`bocchi-misayos-ui@2.0.1` 在纯 TypeScript + Canvas 2D 中 1:1 复刻了上游仓库 **[`baier233/bocchi-template-1.21.5`](https://github.com/baier233/bocchi-template-1.21.5)** 的全部动效管线。
 
 ## 1. 链式 `BezierAnimation` 时间轴
 

@@ -1,8 +1,8 @@
-# チェーンベジェモーション＆描画パイプライン（`v2.0.0`）
+# チェーンベジェモーション＆描画パイプライン（`v2.0.1`）
 
 [English](./motion-performance.en.md) | [简体中文](./motion-performance.zh-CN.md) | **日本語**
 
-`bocchi-misayos-ui@2.0.0` は、上流リポジトリ **[`baier233/bocchi-template-1.21.5`](https://github.com/baier233/bocchi-template-1.21.5)** のアニメーションエンジンを純粋 TypeScript + Canvas 2D で 1:1 再現しています。
+`bocchi-misayos-ui@2.0.1` は、上流リポジトリ **[`baier233/bocchi-template-1.21.5`](https://github.com/baier233/bocchi-template-1.21.5)** のアニメーションエンジンを純粋 TypeScript + Canvas 2D で 1:1 再現しています。
 
 ## 1. チェーン `BezierAnimation` タイムライン
 

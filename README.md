@@ -1,4 +1,4 @@
-# Bocchi Misayos UI (`v2.0.0`)
+# Bocchi Misayos UI (`v2.0.1`)
 
 **English** | [简体中文](./doc/README.zh-CN.md) | [日本語](./doc/README.ja.md)
 
@@ -31,8 +31,9 @@ A **100% pure TypeScript Canvas 2D UI & chained cubic-bezier motion engine** del
 ## Features (1:1 Upstream Motion & Visual Parity)
 
 - **`SplashUI` (`createBocchiSplash`)**: `#1F1F1F` backdrop, `destination-out` sprite-cutout rounded progress bar with 20-frame running `bocchi_loading.png`, glowing breathing `TAP TO START`, and `cubic-bezier(0.9, 0, 0.1, 1)` shared-element `logo.png` flight to the main menu.
-- **`Misayos` Magazine Stage (`createMisayosStage`)**: `#07021C → #492F49` vertical gradient, flush-top dual-tone `block1`, shadowed `block3` with 7% `bocchi.png` watermark, animated chevron dashed guides & localized 48° blinds (spacing `7 → 2`), `SOCIAL  PHOBIA` + `BOCCHI / THE ROCK!` poster typography, rotating procedural vinyl record (`AlbumRenderer`), 3-pass `bocchi.png` with pure white dilated sticker outline & foot-pivot breathing sway, 9 quadratic-Bezier tilted squares, and right-edge collapsible `#F5F5F5` drawer triggering stage blur + `1.05×` zoom.
+- **`Misayos` Magazine Stage (`createMisayosStage`)**: `#07021C → #492F49` vertical gradient, flush-top dual-tone `block1`, shadowed `block3` with 7% `bocchi.png` watermark, animated chevron dashed guides & localized 48° blinds (spacing `7 → 2`), `SOCIAL  PHOBIA` + `BOCCHI / THE ROCK!` poster typography, rotating procedural vinyl record (`AlbumRenderer`), 3-pass `bocchi.png` with pure white dilated sticker outline & foot-pivot breathing sway, 9 quadratic-Bezier tilted squares, and right-edge collapsible `#F5F5F5` drawer supporting **both hover and click-to-pin** (`drawerTrigger: 'both' | 'hover' | 'click'`, `#FC67A7` pin indicator dot, click-outside-scrim close) triggering stage blur + `1.05×` zoom.
 - **`Poulsen` Pop-Magazine Stage (`createPoulsenStage`)**: `#FFFFFF` / `#F567B4` / `#F198D3` tri-band layout, 18% mirrored `gotoh.png` backdrop, giant `HITORI` / `GOTO` typography, `後藤 ひとり` + furigana, `“ギターヒーロー”`, `FEBRUARY 21` profile card, twin white-framed photos (`gotoh_image_1/2.png`), and 5×8 gradient dot matrix.
+- **Trilingual i18n with Main-Visual Protection (`en` / `zh-CN` / `ja-JP`)**: Graphic poster typography (`BOCCHI / THE ROCK!`, `HITORI / GOTO`, etc.) stays 1:1 upstream by default, while interactive menus, `SplashUI` prompt (`TAP TO START` / `点击任意处开始` / `タップして開始`), and preview controls switch live via `locale`, `setLocale()`, and the drawer language icon.
 - **Chained Cubic-Bezier Timeline (`BezierAnimation`)**: 26+ upstream easing presets (`BezierControlPoints`), `.then(next, triggerProgress)` progress-chained triggers, `BreathingUtil`, and nearest-edge `calculateStartPosition` fly-ins.
 - **Pure TS Vue 3 & React 18/19 Pre-Integration**: Ready-to-mount components (`BocchiShowcase`, `BocchiMisayosStage`, `BocchiPoulsenStage`, `BocchiSplash`, `BocchiHairCubes`), hooks/composables (`useBocchiStage`), and `BocchiUIPlugin`.
 
@@ -79,8 +80,10 @@ import { createBocchiShowcase } from 'bocchi-misayos-ui'
 const showcase = createBocchiShowcase({
   container: document.getElementById('app')!,
   initialScene: 'misayos', // or 'poulsen'
+  locale: 'en', // 'en' | 'zh-CN' | 'ja-JP'
   showSplash: true,
   assets: { baseUrl: '/bocchi' },
+  misayosOptions: { drawerTrigger: 'both' }, // 'both' | 'hover' | 'click'
   onAction: (id, item, scene) => console.log(scene, id, item)
 })
 showcase.mount()
