@@ -65,6 +65,7 @@ export function createPoulsenStage(options: PoulsenStageOptions): BocchiStageCon
       infoLine2: options.infoLine2 ?? p.infoLine2
     }
   }
+  let resolvedTexts = getResolvedTexts()
 
   function buildLocalizedMenu(): PoulsenMenuItem[] {
     const p = getBocchiMessages(activeLocale).poulsen.menu
@@ -277,9 +278,7 @@ export function createPoulsenStage(options: PoulsenStageOptions): BocchiStageCon
       infoTitle,
       infoLine1,
       infoLine2
-    } = getResolvedTexts()
-    const isCjkFirst = /[^\x00-\x7F]/.test(firstName)
-    const isCjkLast = /[^\x00-\x7F]/.test(lastName)
+    } = resolvedTexts
 
     const rect1Width = W * 0.412
     const rect1PosX = (W - rect1Width) / 2
@@ -325,13 +324,13 @@ export function createPoulsenStage(options: PoulsenStageOptions): BocchiStageCon
     ctx.fillRect(rect3PosX, stripY, W - rect3PosX, stripH)
 
     // === 2. BigFirstNameComponent ("HITORI" left) ===
-    const hitoriFontPx = bgFontSize * (isCjkFirst ? (firstName.length >= 3 ? 0.3 : 0.4) : 0.552)
+    const hitoriFontPx = bgFontSize * 0.552
     ctx.save()
     ctx.font = `900 ${hitoriFontPx}px ${BOCCHI_FONT_DISPLAY}`
     ctx.textBaseline = 'top'
     ctx.textAlign = 'left'
     const hitoriW = ctx.measureText(firstName).width
-    const hitoriFinalX = isCjkFirst ? Math.max(8, (rect1PosX - hitoriW) * 0.5) : rect1PosX * 0.5
+    const hitoriFinalX = rect1PosX * 0.5
     const hitoriFinalY = H * 0.2 + hitoriFontPx / 4
     const hitoriStart = calculateStartPosition(
       hitoriFinalX - hitoriW / 2,
@@ -352,19 +351,18 @@ export function createPoulsenStage(options: PoulsenStageOptions): BocchiStageCon
     ctx.restore()
 
     // === 3. BottomLastNameComponent ("HITORI" bottom) ===
-    const bottomFontPx = isCjkFirst ? bgFontSize * 0.76 : bgFontSize
     ctx.save()
-    ctx.font = `900 ${bottomFontPx}px ${BOCCHI_FONT_DISPLAY}`
+    ctx.font = `900 ${bgFontSize}px ${BOCCHI_FONT_DISPLAY}`
     ctx.textBaseline = 'top'
     ctx.textAlign = 'left'
     const botW = ctx.measureText(firstName).width
-    const botFinalX = rect1PosX - bottomFontPx / 9
-    const botFinalY = stripY + stripH + bottomFontPx / 4.7
+    const botFinalX = rect1PosX - bgFontSize / 9
+    const botFinalY = stripY + stripH + bgFontSize / 4.7
     const botStart = calculateStartPosition(
       botFinalX,
-      botFinalY - bottomFontPx,
+      botFinalY - bgFontSize,
       botW,
-      bottomFontPx,
+      bgFontSize,
       W,
       H,
       ANIM_OFFSET
@@ -374,35 +372,34 @@ export function createPoulsenStage(options: PoulsenStageOptions): BocchiStageCon
     ctx.fillText(
       firstName,
       lerp(botT, botStart.x, botFinalX),
-      lerp(botT, botStart.y + bottomFontPx, botFinalY)
+      lerp(botT, botStart.y + bgFontSize, botFinalY)
     )
     ctx.restore()
 
     // === 4. BigLastNameComponent ("GOTO" x2) ===
-    const lastFontPx = isCjkLast ? bgFontSize * 0.8 : bgFontSize
     ctx.save()
-    ctx.font = `900 ${lastFontPx}px ${BOCCHI_FONT_DISPLAY}`
+    ctx.font = `900 ${bgFontSize}px ${BOCCHI_FONT_DISPLAY}`
     ctx.textBaseline = 'top'
     ctx.textAlign = 'left'
     const gotoW = ctx.measureText(lastName).width
     const spacingGoto = H * 0.045
-    const goto1X = rect1PosX - lastFontPx / 30
-    const goto1Y = lastFontPx / 4 + spacingGoto
+    const goto1X = rect1PosX - bgFontSize / 30
+    const goto1Y = bgFontSize / 4 + spacingGoto
     const goto1Start = calculateStartPosition(
       goto1X,
-      goto1Y - lastFontPx,
+      goto1Y - bgFontSize,
       gotoW,
-      lastFontPx,
+      bgFontSize,
       W,
       H,
       ANIM_OFFSET
     )
-    const goto2Y = goto1Y + lastFontPx * 1.25 + spacingGoto
+    const goto2Y = goto1Y + bgFontSize * 1.25 + spacingGoto
     const goto2Start = calculateStartPosition(
       goto1X,
-      goto2Y - lastFontPx,
+      goto2Y - bgFontSize,
       gotoW,
-      lastFontPx,
+      bgFontSize,
       W,
       H,
       ANIM_OFFSET
@@ -413,13 +410,13 @@ export function createPoulsenStage(options: PoulsenStageOptions): BocchiStageCon
     ctx.fillText(
       lastName,
       lerp(g1T, goto1Start.x, goto1X),
-      lerp(g1T, goto1Start.y + lastFontPx, goto1Y)
+      lerp(g1T, goto1Start.y + bgFontSize, goto1Y)
     )
     ctx.fillStyle = rgba(0xe95a9f, g2T)
     ctx.fillText(
       lastName,
       lerp(g2T, goto2Start.x, goto1X),
-      lerp(g2T, goto2Start.y + lastFontPx, goto2Y)
+      lerp(g2T, goto2Start.y + bgFontSize, goto2Y)
     )
     ctx.restore()
 
@@ -444,12 +441,11 @@ export function createPoulsenStage(options: PoulsenStageOptions): BocchiStageCon
 
     // === 6. ImagesBlockComponent ===
     const rect4W = bgFontSize * 1.25
-    const anchorGotoW = Math.max(gotoW, bgFontSize * 1.35)
     const rect4Y = goto1Y + bgFontSize
     const rect4H = stripH / 2
     const imgSqSize = H * 0.117
     const maxRect4X = W - 16 - rect4W - imgSqSize
-    const rect4X = Math.min(maxRect4X, rect1PosX + anchorGotoW * 0.86 - rect4W / 2)
+    const rect4X = Math.min(maxRect4X, rect1PosX + gotoW * 0.86 - rect4W / 2)
     const imgBlockW = rect4W + imgSqSize
     const imgBlockH = rect4Y + rect4H - goto1Y
     const imgBlockStart = calculateStartPosition(
@@ -564,7 +560,6 @@ export function createPoulsenStage(options: PoulsenStageOptions): BocchiStageCon
     ctx.textBaseline = 'top'
     ctx.textAlign = 'left'
     const aliasW = ctx.measureText(aliasText).width
-    const aliasScaleX = aliasText.length <= 5 ? 0.85 : 0.68
     const aliasX = rect3PosX + 6 + quotePx * 0.55
     const aliasY = Math.max(H * 0.506, rect4Y + rect4H + 6)
     const aliasMinY = aliasY - quotePx * 0.2
@@ -583,7 +578,7 @@ export function createPoulsenStage(options: PoulsenStageOptions): BocchiStageCon
       ctx.translate(lerp(alT, aliasStart.x, aliasX) - aliasX, lerp(alT, aliasStart.y, aliasMinY) - aliasMinY)
       const pivX = aliasX + aliasW / 2
       ctx.translate(pivX, aliasY)
-      ctx.scale(aliasScaleX, 1)
+      ctx.scale(0.68, 1)
       ctx.translate(-pivX, -aliasY)
 
       ctx.fillStyle = '#FFFFFF'
@@ -778,6 +773,7 @@ export function createPoulsenStage(options: PoulsenStageOptions): BocchiStageCon
 
   function setLocale(locale: BocchiLocale): void {
     activeLocale = resolveBocchiLocale(locale)
+    resolvedTexts = getResolvedTexts()
     syncMenuLabels()
   }
 

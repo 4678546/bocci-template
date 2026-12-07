@@ -77,10 +77,12 @@ const DEFAULT_ICON_IDS = [
 const ENTRANCE_DURATION = 800
 const ANIM_OFFSET = 50
 const EASE_OUT_CUBIC = BezierControlPoints.CUBIC_OUT
+const HAS_NON_ASCII = /[^\x00-\x7F]/
 
 interface ButtonState {
   item: MisayosMenuItem | MisayosIconItem
   isIconOnly: boolean
+  isCjk: boolean
   x: number
   y: number
   w: number
@@ -112,6 +114,7 @@ export function createMisayosStage(options: MisayosStageOptions): BocchiStageCon
       bioLines: options.bioLines ?? m.bioLines
     }
   }
+  let resolvedTexts = getResolvedTexts()
 
   function buildLocalizedButtons(): { menu: MisayosMenuItem[]; icons: MisayosIconItem[] } {
     const m = getBocchiMessages(activeLocale).misayos.menu
@@ -170,6 +173,7 @@ export function createMisayosStage(options: MisayosStageOptions): BocchiStageCon
   let expandState = false
   let pinnedOpen = false
   let suppressHoverUntilLeave = false
+  let hoverOpenedAt = 0
   let lastPointerType = 'mouse'
   let allAnims: BezierAnimation<number>[] = []
 
@@ -191,6 +195,7 @@ export function createMisayosStage(options: MisayosStageOptions): BocchiStageCon
     ...initialItems.menu.map((item) => ({
       item,
       isIconOnly: false,
+      isCjk: HAS_NON_ASCII.test(item.label),
       x: 0,
       y: 0,
       w: 75,
@@ -201,6 +206,7 @@ export function createMisayosStage(options: MisayosStageOptions): BocchiStageCon
     ...initialItems.icons.map((item) => ({
       item,
       isIconOnly: true,
+      isCjk: false,
       x: 0,
       y: 0,
       w: 15,
@@ -215,6 +221,7 @@ export function createMisayosStage(options: MisayosStageOptions): BocchiStageCon
     const combined = [...menu, ...icons]
     for (let i = 0; i < buttons.length && i < combined.length; i++) {
       buttons[i].item = combined[i]
+      buttons[i].isCjk = !buttons[i].isIconOnly && HAS_NON_ASCII.test((combined[i] as MisayosMenuItem).label)
     }
   }
 
@@ -268,6 +275,7 @@ export function createMisayosStage(options: MisayosStageOptions): BocchiStageCon
     expandState = false
     pinnedOpen = false
     suppressHoverUntilLeave = false
+    hoverOpenedAt = 0
 
     allAnims = [
       alphaAnimation,
@@ -377,7 +385,13 @@ export function createMisayosStage(options: MisayosStageOptions): BocchiStageCon
     lastPointerType = e.pointerType || 'mouse'
     updatePointerCoords(e)
 
-    if (expandState || expandAnim.getCurrentValue() > 0.25) {
+    const expandT = expandAnim.getCurrentValue()
+    const hoverGraceActive =
+      !pinnedOpen && expandState && (expandT < 0.85 || performance.now() - hoverOpenedAt < 220)
+    const canClickButtons =
+      expandState && (pinnedOpen ? expandT > 0.5 : expandT >= 0.85 && !hoverGraceActive)
+
+    if (canClickButtons) {
       for (const btn of buttons) {
         if (
           pointerX >= btn.x &&
@@ -398,19 +412,27 @@ export function createMisayosStage(options: MisayosStageOptions): BocchiStageCon
         if (inArrow || inGui) {
           pinnedOpen = true
           suppressHoverUntilLeave = false
+          hoverOpenedAt = 0
         }
       } else {
         if (inArrow) {
           if (pinnedOpen) {
             pinnedOpen = false
             suppressHoverUntilLeave = true
+            hoverOpenedAt = 0
           } else {
             pinnedOpen = true
             suppressHoverUntilLeave = false
+            hoverOpenedAt = 0
           }
+        } else if (hoverGraceActive && inGui) {
+          pinnedOpen = true
+          suppressHoverUntilLeave = false
+          hoverOpenedAt = 0
         } else if (!inGui) {
           pinnedOpen = false
           suppressHoverUntilLeave = true
+          hoverOpenedAt = 0
         }
       }
     }
@@ -603,17 +625,15 @@ export function createMisayosStage(options: MisayosStageOptions): BocchiStageCon
       taglineBox,
       decorateText,
       bioLines
-    } = getResolvedTexts()
-    const isCjkHero = /[^\x00-\x7F]/.test(heroLines[0] + heroLines[1])
-    const isCjkBio = /[^\x00-\x7F]/.test(bioLines[0])
+    } = resolvedTexts
 
     const infoT = infoTextAnim.getCurrentValue()
     const lineT = textLineAnim.getCurrentValue()
     const decT = decorateAnim.getCurrentValue()
     const blockT = mainTextBlockAnim.getCurrentValue()
 
-    const infoFontPx = isCjkBio ? 3.5 : 3.25
-    const infoSpacing = (isCjkBio ? lerp(infoT, 0.3, -0.05) : lerp(infoT, 0.5, -0.15)) * 0.5
+    const infoFontPx = 3.25 // 6.5 / 2
+    const infoSpacing = lerp(infoT, 0.5, -0.15) * 0.5
     const infoColor = rgba(0xffffff, infoT)
     ctx.save()
     ctx.font = `300 ${infoFontPx}px ${BOCCHI_FONT_SANS}`
@@ -646,10 +666,9 @@ export function createMisayosStage(options: MisayosStageOptions): BocchiStageCon
       lerp(lineT, 0, 5)
     )
 
-    // "SOCIAL  PHOBIA" / CJK equivalent
-    const isCjkDec = /[^\x00-\x7F]/.test(decorateText)
+    // "SOCIAL  PHOBIA"
     const decFontPx = 4.25 // 8.5 / 2
-    const decSpacing = (isCjkDec ? lerp(decT, 0.4, 1.4) : lerp(decT, 0.5, 2.4)) * 0.5
+    const decSpacing = lerp(decT, 0.5, 2.4) * 0.5
     ctx.save()
     ctx.font = `400 ${decFontPx}px ${BOCCHI_FONT_SANS}`
     ctx.textBaseline = 'top'
@@ -665,9 +684,9 @@ export function createMisayosStage(options: MisayosStageOptions): BocchiStageCon
     ctx.restore()
 
     // Hero Text Block ("BOCCHI" / "THE ROCK!" + "Gotoh Hitori" + "A reclusive girl")
-    const mainFontPx = isCjkHero ? 21.5 : 26.5 // 53 / 2 for Latin, 21.5 for CJK
+    const mainFontPx = 26.5 // 53 / 2
     const mainFontSpec = `900 ${mainFontPx}px ${BOCCHI_FONT_SANS}`
-    const mainSpacing = isCjkHero ? -0.25 : -0.75
+    const mainSpacing = -0.75
     const roundBoxFontPx = 6.5 // 13 / 2
     const roundBoxFontSpec = `400 ${roundBoxFontPx}px ${BOCCHI_FONT_SANS}`
     const textBoxFontPx = 4.75 // 9.5 / 2
@@ -683,18 +702,14 @@ export function createMisayosStage(options: MisayosStageOptions): BocchiStageCon
     const theRocW = measureTrackedText(ctx, 'THE ROC', mainSpacing)
     const oWidth = ctx.measureText('O').width
 
-    const bocchiX = isCjkHero ? block1Pos.x - mainFontPx * 0.65 : block1Pos.x - bWidth * 1.2
-    const bocchiY = block1Pos.y + (isCjkHero ? mainFontPx * 0.95 : mainFontPx - 5)
-    const theRockX = isCjkHero ? block1Pos.x - mainFontPx * 0.2 : block1Pos.x - tWidth / 2
+    const bocchiX = block1Pos.x - bWidth * 1.2
+    const bocchiY = block1Pos.y + mainFontPx - 5
+    const theRockX = block1Pos.x - tWidth / 2
     const theRockY = block1Pos.y + mainFontPx * 2
-    const gotohX = isCjkHero
-      ? theRockX + theRockW * 0.42
-      : theRockX + (theRoW + theRocW) / 2 - oWidth / 2
-    const gotohY = theRockY + (isCjkHero ? mainFontPx * 1.22 : mainFontPx * 1.25)
-    const reclusiveX = isCjkHero
-      ? Math.max(bocchiX + bocchiW + 2, theRockX + theRockW * 0.72)
-      : theRockX + theRocW
-    const reclusiveY = theRockY - (isCjkHero ? mainFontPx * 0.28 : mainFontPx / 4)
+    const gotohX = theRockX + (theRoW + theRocW) / 2 - oWidth / 2
+    const gotohY = theRockY + mainFontPx * 1.25
+    const reclusiveX = theRockX + theRocW
+    const reclusiveY = theRockY - mainFontPx / 4
 
     const groupMinX = Math.min(bocchiX, theRockX, gotohX, reclusiveX)
     const groupMinY = bocchiY
@@ -895,9 +910,11 @@ export function createMisayosStage(options: MisayosStageOptions): BocchiStageCon
     const shouldExpand = allowHoverOpen || pinnedOpen
     if (shouldExpand && !expandState) {
       expandState = true
+      hoverOpenedAt = allowHoverOpen && !pinnedOpen ? now : 0
       expandAnim = BezierAnimation.createFloat(0, 1, 300, EASE_OUT_CUBIC).start(now)
     } else if (!shouldExpand && expandState) {
       expandState = false
+      hoverOpenedAt = 0
       expandAnim = BezierAnimation.createFloat(1, 0, 600, EASE_OUT_CUBIC).start(now)
     }
     expandAnim.update(now)
@@ -976,7 +993,7 @@ export function createMisayosStage(options: MisayosStageOptions): BocchiStageCon
     ctx.fill()
 
     // Header: "BOCCHI" + "1.0" stroke box + "ALPHA"
-    const { brandTitle, branchLabel, footerLines } = getResolvedTexts()
+    const { brandTitle, branchLabel, footerLines } = resolvedTexts
     const titleFontPx = 10.5 // 21 / 2
     ctx.save()
     ctx.font = `900 ${titleFontPx}px ${BOCCHI_FONT_SANS}`
@@ -1072,8 +1089,7 @@ export function createMisayosStage(options: MisayosStageOptions): BocchiStageCon
 
       if (!btn.isIconOnly) {
         const label = (btn.item as MisayosMenuItem).label
-        const isCjkBtn = /[^\x00-\x7F]/.test(label)
-        const btnFontPx = isCjkBtn ? lerp(ht, 4.3, 4.8) : lerp(ht, 4.75, 5.25)
+        const btnFontPx = btn.isCjk ? lerp(ht, 4.3, 4.8) : lerp(ht, 4.75, 5.25)
         ctx.save()
         ctx.font = `700 ${btnFontPx}px ${BOCCHI_FONT_DISPLAY}`
         ctx.textBaseline = 'middle'
@@ -1188,6 +1204,7 @@ export function createMisayosStage(options: MisayosStageOptions): BocchiStageCon
 
   function setLocale(locale: BocchiLocale): void {
     activeLocale = resolveBocchiLocale(locale)
+    resolvedTexts = getResolvedTexts()
     syncButtonLabels()
   }
 

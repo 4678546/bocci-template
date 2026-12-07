@@ -1,4 +1,4 @@
-# Integration & TypeScript API Reference (`v2.0.1`)
+# Integration & TypeScript API Reference (`v2.0.2`)
 
 **English** | [简体中文](./usage-integration.zh-CN.md) | [日本語](./usage-integration.ja-JP.md)
 
@@ -95,7 +95,7 @@ export function App() {
 
 Also exports `BocchiMisayosStage`, `BocchiPoulsenStage`, `BocchiSplash`, `BocchiHairCubes`, and `useBocchiStage`.
 
-## 5. Trilingual i18n & Dual Click/Hover Drawer (`v2.0.1`)
+## 5. Trilingual i18n & Dual Click/Hover Drawer (`v2.0.1+`)
 
 - **Trilingual UI with Main-Visual Protection (`en` / `zh-CN` / `ja-JP`)**:
   - Poster graphic typography (`BOCCHI / THE ROCK!`, `SOCIAL  PHOBIA`, `Gotoh Hitori`, `HITORI / GOTO`, `後藤 ひとり`, `ギターヒーロー`, `FEBRUARY 21`) stays 1:1 upstream by default across all locales. Explicit option overrides (such as `heroLines` or `firstName`) remain supported if customized.

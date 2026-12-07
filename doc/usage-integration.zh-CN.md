@@ -1,4 +1,4 @@
-# 多框架预接入与 TypeScript API 手册（`v2.0.1`）
+# 多框架预接入与 TypeScript API 手册（`v2.0.2`）
 
 [English](./usage-integration.en.md) | **简体中文** | [日本語](./usage-integration.ja-JP.md)
 
@@ -95,7 +95,7 @@ export function App() {
 
 同时导出 `BocchiMisayosStage`、`BocchiPoulsenStage`、`BocchiSplash`、`BocchiHairCubes` 与 `useBocchiStage`。
 
-## 5. 中日英三语与点击/悬停双触发抽屉（`v2.0.1`）
+## 5. 中日英三语与点击/悬停双触发抽屉（`v2.0.1+`）
 
 - **三语切换与主视觉保护（`en` / `zh-CN` / `ja-JP`）**：
   - 默认锁定海报级图形字排版（`BOCCHI / THE ROCK!`、`SOCIAL  PHOBIA`、`Gotoh Hitori`、`HITORI / GOTO`、`後藤 ひとり`、`ギターヒーロー`、`FEBRUARY 21`），保证各语言下主视觉与上游 1:1 一致；若业务需要自定义，仍可通过 `heroLines`、`firstName` 等选项显式覆盖。

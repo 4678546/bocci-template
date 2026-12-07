@@ -26,21 +26,21 @@ function isRefValue<T>(value: T | Ref<T> | undefined): value is Ref<T> {
 export function useBocchiStage(options: UseVueBocchiStageOptions) {
   let controller: BocchiShowcaseController | null = null
 
-  const initialScene: BocchiSceneMode = isRefValue(options.scene)
-    ? options.scene.value
-    : (options.scene ?? 'misayos')
+  function readScene(): BocchiSceneMode {
+    return isRefValue(options.scene) ? options.scene.value : (options.scene ?? 'misayos')
+  }
 
-  const initialLocale: BocchiLocale = resolveBocchiLocale(
-    isRefValue(options.locale) ? options.locale.value : options.locale
-  )
+  function readLocale(): BocchiLocale {
+    return resolveBocchiLocale(isRefValue(options.locale) ? options.locale.value : options.locale)
+  }
 
   onMounted(() => {
     const el = options.containerRef.value
     if (!el) return
     controller = createBocchiShowcase({
       container: el,
-      initialScene,
-      locale: initialLocale,
+      initialScene: readScene(),
+      locale: readLocale(),
       showSplash: options.showSplash,
       splashDurationMs: options.splashDurationMs,
       tapToStartText: options.tapToStartText,
@@ -81,13 +81,13 @@ export function useBocchiStage(options: UseVueBocchiStageOptions) {
       controller?.setScene(scene)
     },
     getScene(): BocchiSceneMode {
-      return controller?.getScene() ?? initialScene
+      return controller?.getScene() ?? readScene()
     },
     setLocale(locale: BocchiLocale) {
       controller?.setLocale(locale)
     },
     getLocale(): BocchiLocale {
-      return controller?.getLocale() ?? initialLocale
+      return controller?.getLocale() ?? readLocale()
     },
     replaySplash() {
       controller?.replaySplash()

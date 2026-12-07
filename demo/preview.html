@@ -246,15 +246,21 @@
     syncLocaleUI(activeLocale)
 
     let showcase = null
+    let splash = null
     if (splashProgressParam !== null) {
-      const splash = createBocchiSplash({
+      splash = createBocchiSplash({
         container: document.getElementById('stageRoot'),
         assets: { baseUrl: '../public/bocchi' },
         locale: activeLocale,
         autoStart: true
       })
       splash.mount()
-      splash.setProgress(Math.max(0, Math.min(1, Number(splashProgressParam) || 0.68)))
+      const trimmedProgress = splashProgressParam.trim()
+      const parsedProgress = trimmedProgress === '' ? NaN : Number(trimmedProgress)
+      const initialProgress = Number.isFinite(parsedProgress)
+        ? Math.max(0, Math.min(1, parsedProgress))
+        : 0.68
+      splash.setProgress(initialProgress)
     } else {
       showcase = createBocchiShowcase({
         container: document.getElementById('stageRoot'),
@@ -301,6 +307,7 @@
         const nextLocale = resolveBocchiLocale(btn.dataset.lang)
         syncLocaleUI(nextLocale)
         showcase?.setLocale(nextLocale)
+        splash?.setLocale(nextLocale)
         const msgs = getBocchiMessages(nextLocale)
         showToast(`${msgs.preview.localeSwitched} ${BOCCHI_LOCALE_LABELS[nextLocale]}`)
       })

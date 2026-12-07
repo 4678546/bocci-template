@@ -1,4 +1,4 @@
-# Bocchi Misayos UI (`v2.0.1`)
+# Bocchi Misayos UI (`v2.0.2`)
 
 **English** | [简体中文](./doc/README.zh-CN.md) | [日本語](./doc/README.ja.md)
 

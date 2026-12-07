@@ -52,6 +52,7 @@ const LOADING_FRAME_INTERVAL_MS = 1000 / 20
 export function createBocchiSplash(options: BocchiSplashOptions = {}): BocchiSplashController {
   const assets = resolveBocchiAssets(options.assets)
   let activeLocale: BocchiLocale = resolveBocchiLocale(options.locale)
+  let tapText = options.tapToStartText ?? getBocchiMessages(activeLocale).splashTapToStart
   const durationMs = options.durationMs ?? 1350
   const autoStart = options.autoStart ?? true
 
@@ -264,7 +265,6 @@ export function createBocchiSplash(options: BocchiSplashOptions = {}): BocchiSpl
     }
 
     if (progressAnim && breathingText) {
-      const tapText = options.tapToStartText ?? getBocchiMessages(activeLocale).splashTapToStart
       const textAlpha = progressAnim.getCurrentValue() * breathingText.getCurrentValue(now)
       if (textAlpha > 0.004) {
         ctx.save()
@@ -393,6 +393,7 @@ export function createBocchiSplash(options: BocchiSplashOptions = {}): BocchiSpl
 
   function setLocale(locale: BocchiLocale): void {
     activeLocale = resolveBocchiLocale(locale)
+    tapText = options.tapToStartText ?? getBocchiMessages(activeLocale).splashTapToStart
   }
 
   return {

@@ -64,6 +64,36 @@ export interface BocchiMessages {
   preview: BocchiPreviewMessages
 }
 
+const PROTECTED_MISAYOS_POSTER: Pick<
+  BocchiMisayosMessages,
+  'brandTitle' | 'heroLines' | 'decorateText' | 'subtitlePill' | 'taglineBox' | 'bioLines'
+> = {
+  brandTitle: 'BOCCHI',
+  heroLines: ['BOCCHI', 'THE ROCK!'],
+  decorateText: 'SOCIAL  PHOBIA',
+  subtitlePill: 'Gotoh Hitori',
+  taglineBox: 'A reclusive girl',
+  bioLines: [
+    'Goto, nicknamed "Little Solitude", ',
+    'is a girl who always starts her speech with "Ah..." ',
+    'and is extremely accepting and introverted'
+  ]
+}
+
+const PROTECTED_POULSEN_POSTER: Pick<
+  BocchiPoulsenMessages,
+  'firstName' | 'lastName' | 'japaneseName' | 'japaneseKana' | 'aliasText' | 'infoTitle' | 'infoLine1' | 'infoLine2'
+> = {
+  firstName: 'HITORI',
+  lastName: 'GOTO',
+  japaneseName: '後藤 ひとり',
+  japaneseKana: 'ご   とう',
+  aliasText: 'ギターヒーロー',
+  infoTitle: 'FEBRUARY 21',
+  infoLine1: '50 kg & 156 cm',
+  infoLine2: 'Aqua eye'
+}
+
 export const BOCCHI_I18N_MESSAGES: Record<BocchiLocale, BocchiMessages> = {
   en: {
     pageTitle: 'Bocchi Misayos UI — 1:1 Upstream Stage Preview',
@@ -75,18 +105,9 @@ export const BOCCHI_I18N_MESSAGES: Record<BocchiLocale, BocchiMessages> = {
       kita: 'Kita'
     },
     misayos: {
-      brandTitle: 'BOCCHI',
+      ...PROTECTED_MISAYOS_POSTER,
       branchLabel: '"ALPHA"',
       footerLines: ['Bocchi Client    Version - 1.0', '@COPYRIGHT MISAYO'],
-      heroLines: ['BOCCHI', 'THE ROCK!'],
-      decorateText: 'SOCIAL  PHOBIA',
-      subtitlePill: 'Gotoh Hitori',
-      taglineBox: 'A reclusive girl',
-      bioLines: [
-        'Goto, nicknamed "Little Solitude", ',
-        'is a girl who always starts her speech with "Ah..." ',
-        'and is extremely accepting and introverted'
-      ],
       menu: {
         single: 'SinglePlayer',
         multi: 'MultiPlayer',
@@ -97,14 +118,7 @@ export const BOCCHI_I18N_MESSAGES: Record<BocchiLocale, BocchiMessages> = {
       }
     },
     poulsen: {
-      firstName: 'HITORI',
-      lastName: 'GOTO',
-      japaneseName: '後藤 ひとり',
-      japaneseKana: 'ご   とう',
-      aliasText: 'ギターヒーロー',
-      infoTitle: 'FEBRUARY 21',
-      infoLine1: '50 kg & 156 cm',
-      infoLine2: 'Aqua eye',
+      ...PROTECTED_POULSEN_POSTER,
       menu: {
         single: 'SinglePlayer'
       }
@@ -131,18 +145,9 @@ export const BOCCHI_I18N_MESSAGES: Record<BocchiLocale, BocchiMessages> = {
       kita: '喜多'
     },
     misayos: {
-      brandTitle: 'BOCCHI',
+      ...PROTECTED_MISAYOS_POSTER,
       branchLabel: '"测试版"',
       footerLines: ['波奇客户端    版本 - 1.0', '@COPYRIGHT MISAYO'],
-      heroLines: ['BOCCHI', 'THE ROCK!'],
-      decorateText: 'SOCIAL  PHOBIA',
-      subtitlePill: 'Gotoh Hitori',
-      taglineBox: 'A reclusive girl',
-      bioLines: [
-        'Goto, nicknamed "Little Solitude", ',
-        'is a girl who always starts her speech with "Ah..." ',
-        'and is extremely accepting and introverted'
-      ],
       menu: {
         single: '单人模式',
         multi: '多人联机',
@@ -153,14 +158,7 @@ export const BOCCHI_I18N_MESSAGES: Record<BocchiLocale, BocchiMessages> = {
       }
     },
     poulsen: {
-      firstName: 'HITORI',
-      lastName: 'GOTO',
-      japaneseName: '後藤 ひとり',
-      japaneseKana: 'ご   とう',
-      aliasText: 'ギターヒーロー',
-      infoTitle: 'FEBRUARY 21',
-      infoLine1: '50 kg & 156 cm',
-      infoLine2: 'Aqua eye',
+      ...PROTECTED_POULSEN_POSTER,
       menu: {
         single: '单人模式'
       }
@@ -187,18 +185,9 @@ export const BOCCHI_I18N_MESSAGES: Record<BocchiLocale, BocchiMessages> = {
       kita: '喜多'
     },
     misayos: {
-      brandTitle: 'BOCCHI',
+      ...PROTECTED_MISAYOS_POSTER,
       branchLabel: '"アルファ"',
       footerLines: ['Bocchi Client    Ver. 1.0', '@COPYRIGHT MISAYO'],
-      heroLines: ['BOCCHI', 'THE ROCK!'],
-      decorateText: 'SOCIAL  PHOBIA',
-      subtitlePill: 'Gotoh Hitori',
-      taglineBox: 'A reclusive girl',
-      bioLines: [
-        'Goto, nicknamed "Little Solitude", ',
-        'is a girl who always starts her speech with "Ah..." ',
-        'and is extremely accepting and introverted'
-      ],
       menu: {
         single: 'シングルプレイ',
         multi: 'マルチプレイ',
@@ -209,14 +198,7 @@ export const BOCCHI_I18N_MESSAGES: Record<BocchiLocale, BocchiMessages> = {
       }
     },
     poulsen: {
-      firstName: 'HITORI',
-      lastName: 'GOTO',
-      japaneseName: '後藤 ひとり',
-      japaneseKana: 'ご   とう',
-      aliasText: 'ギターヒーロー',
-      infoTitle: 'FEBRUARY 21',
-      infoLine1: '50 kg & 156 cm',
-      infoLine2: 'Aqua eye',
+      ...PROTECTED_POULSEN_POSTER,
       menu: {
         single: 'シングルプレイ'
       }

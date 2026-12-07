@@ -1,4 +1,4 @@
-# マルチフレームワーク統合＆API リファレンス（`v2.0.1`）
+# マルチフレームワーク統合＆API リファレンス（`v2.0.2`）
 
 [English](./usage-integration.en.md) | [简体中文](./usage-integration.zh-CN.md) | **日本語**
 
@@ -95,7 +95,7 @@ export function App() {
 
 `BocchiMisayosStage`、`BocchiPoulsenStage`、`BocchiSplash`、`BocchiHairCubes`、`useBocchiStage` も同梱しています。
 
-## 5. 3 言語対応＆クリック/ホバー両対応ドロワー（`v2.0.1`）
+## 5. 3 言語対応＆クリック/ホバー両対応ドロワー（`v2.0.1+`）
 
 - **3 言語切替＆メインビジュアル保護（`en` / `zh-CN` / `ja-JP`）**：
   - `BOCCHI / THE ROCK!`、`SOCIAL  PHOBIA`、`Gotoh Hitori`、`HITORI / GOTO`、`後藤 ひとり`、`ギターヒーロー`、`FEBRUARY 21` などのポスター組版は、すべての言語で上流 1:1 のまま保護されます（必要に応じて `heroLines` や `firstName` 等のオプションで上書き可能）。
