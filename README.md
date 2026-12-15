@@ -11,6 +11,10 @@ A **100% pure TypeScript Canvas 2D UI & chained cubic-bezier motion engine** del
 
 > **v2.0.0 Upstream Parity & Pure TypeScript Architecture**
 > All legacy CSS/SFC dashboard shells have been removed in `v2.0.0`. The core package, Vue 3 adapter (`bocchi-misayos-ui/vue`), and React 18/19 adapter (`bocchi-misayos-ui/react`) are compiled from **strict TypeScript** into standard ESM `.js` + `.d.ts` with **zero runtime framework dependencies** and **zero `.vue` / `.tsx` compiler requirements**.
+>
+> **v2.0.4 Mobile Page Optimization & Asset Preloading**
+> - **Mobile Optimization**: Dedicated portrait magazine layouts, ultrawide mobile landscape (`> 2.15:1`) with native side-wing extensions, `env(safe-area-inset-*)` notch/cutout avoidance, touch-scaled `Misayos` drawer, and collapsible mobile preview dock (`100dvh`).
+> - **Asset Preloading & Ready Gate**: `SplashUI` preloads & decodes all 6 static textures, waits for web fonts, and pre-bakes offscreen canvases (`preloadBocchiAssets`), blocking early entry until 100% loaded for zero-flash transitions.
 
 ---
 

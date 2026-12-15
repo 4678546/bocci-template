@@ -17,3 +17,8 @@
   - `createDilatedTintCanvas`: Pre-bakes the 8-direction dilated pure-white sticker outline and dark silhouette shadow of `bocchi.png` once on load (zero per-frame blur filter cost).
   - `createVinylCanvas`: Pre-bakes the procedural vinyl record (`AlbumRenderer`), rotating at 60–144Hz with a single `drawImage`.
 - **Two-Canvas GPU Blur Handoff**: `Misayos` separates the stage canvas from the interactive drawer canvas (`uiCanvas`), applying hardware-composited `filter: blur(...)` + `scale(1.05)` to `stageCanvas` only while the drawer expands.
+
+## 3. Splash Asset Preloading & Mobile Page Optimization
+
+- **Full-Asset Preloading & Ready Gate (`preloadBocchiAssets`)**: During `SplashUI`, all 6 static textures are downloaded and decoded (`img.decode()`), `document.fonts.ready` is awaited with a timeout fallback, and offscreen sticker/vinyl canvases are pre-baked and cached (`getCachedBocchiImage`). `SplashUI` blocks early clicks or key presses (`waitingForInput`) until loading completes at 100%, ensuring zero-flash stage transitions.
+- **Mobile Portrait, Ultrawide & Cutout-Safe Layout (`computeStageViewport`)**: Reads `env(safe-area-inset-*)` (`readSafeAreaInsets`) to avoid notches and camera cutouts while keeping backgrounds full-bleed. Portrait viewports (`aspect < 1.15`) switch `Misayos` and `Poulsen` to dedicated vertical magazine compositions; ultrawide mobile landscape (`aspect > 2.15`) frames a `2.1` safe-zone with native side-wing accents; compact screens scale the `Misayos` drawer for touch, paired with a `100dvh` collapsible mobile dock in `demo/preview.html`.

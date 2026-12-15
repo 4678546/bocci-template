@@ -17,3 +17,8 @@
   - `createDilatedTintCanvas`：加载时一次性烘焙 `bocchi.png` 的纯白扩张贴纸描边与暗色阴影剪影。
   - `createVinylCanvas`：一次性绘制黑胶唱片盘面、纹路、高光与裁切封面，帧循环内仅做单次旋转 `drawImage`。
 - **双画布硬件合成景深**：`Misayos` 将舞台画布（`stageCanvas`）与右侧交互抽屉画布（`uiCanvas`）分离，抽屉展开时仅在 GPU 合成层触发 `filter: blur(...)` 与 `scale(1.05)`。
+
+## 3. 开屏静态资源预加载与移动端页面优化
+
+- **全量预加载与严格就绪门禁（`preloadBocchiAssets`）**：`SplashUI` 加载期间并行下载并解码（`img.decode()`）全部 6 张静态纹理、等待字体就绪（带超时兜底），同时预烘焙并缓存离屏贴纸描边与黑胶画布（`getCachedBocchiImage`）。在进度到达 100% 前屏蔽点击与按键跳过（`waitingForInput`），确保切入主舞台零闪烁。
+- **移动端竖屏、超宽横屏与异形屏适配（`computeStageViewport`）**：通过 `readSafeAreaInsets` 读取 `env(safe-area-inset-*)`，在保持背景全铺无黑边的同时让操作元素避开挖孔/刘海；竖屏（`aspect < 1.15`）切换为专属杂志排版，超宽手机横屏（`aspect > 2.15`）锁定 `2.1` 安全区并补全原生风格左右侧翼，窄屏自动放大 `Misayos` 抽屉，预览页 `demo/preview.html` 适配 `100dvh` 与可折叠底栏。
