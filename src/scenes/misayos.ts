@@ -47,6 +47,7 @@ export interface MisayosStageOptions {
   assets?: BocchiAssetPaths
   locale?: BocchiLocale
   drawerTrigger?: MisayosDrawerTrigger
+  pinOnHover?: boolean
   brandTitle?: string
   version?: string
   branchLabel?: string
@@ -98,6 +99,7 @@ export function createMisayosStage(options: MisayosStageOptions): BocchiStageCon
   const assets = resolveBocchiAssets(options.assets)
   let activeLocale: BocchiLocale = resolveBocchiLocale(options.locale)
   const drawerTrigger: MisayosDrawerTrigger = options.drawerTrigger ?? 'both'
+  const pinOnHover = options.pinOnHover ?? true
   const versionText = options.version ?? '1.0'
   const logoDelayMs = options.logoDelayMs ?? 1000
 
@@ -909,6 +911,10 @@ export function createMisayosStage(options: MisayosStageOptions): BocchiStageCon
     const allowHoverOpen = hoverEnabled && hoveringDrawer && !suppressHoverUntilLeave
     const shouldExpand = allowHoverOpen || pinnedOpen
     if (shouldExpand && !expandState) {
+      const autoPinOnHover = pinOnHover && drawerTrigger !== 'hover' && allowHoverOpen && !pinnedOpen
+      if (autoPinOnHover) {
+        pinnedOpen = true
+      }
       expandState = true
       hoverOpenedAt = allowHoverOpen && !pinnedOpen ? now : 0
       expandAnim = BezierAnimation.createFloat(0, 1, 300, EASE_OUT_CUBIC).start(now)

@@ -70,6 +70,7 @@ for (const dts of [
 }
 assert.ok(fs.readFileSync('dist/src/index.d.ts', 'utf8').includes('MisayosDrawerTrigger'))
 assert.ok(fs.readFileSync('dist/src/scenes/misayos.d.ts', 'utf8').includes('MisayosDrawerTrigger'))
+assert.ok(fs.readFileSync('dist/src/scenes/misayos.d.ts', 'utf8').includes('pinOnHover'))
 
 const vueOut = fs.readFileSync('dist/adapters/vue/components.js', 'utf8')
 assert.ok(!vueOut.includes('.vue'), 'Unexpected .vue import in pure TS Vue output')

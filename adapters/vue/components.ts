@@ -42,6 +42,7 @@ export interface BocchiMisayosStageProps {
   assets?: BocchiAssetPaths
   locale?: BocchiLocale
   drawerTrigger?: MisayosDrawerTrigger
+  pinOnHover?: boolean
   brandTitle?: string
   version?: string
   branchLabel?: string
@@ -179,6 +180,7 @@ export const BocchiMisayosStage: DefineComponent<BocchiMisayosStageProps> =
       assets: { type: Object as PropType<BocchiAssetPaths>, default: undefined },
       locale: { type: String as PropType<BocchiLocale>, default: 'en' },
       drawerTrigger: { type: String as PropType<MisayosDrawerTrigger>, default: undefined },
+      pinOnHover: { type: Boolean, default: undefined },
       brandTitle: { type: String, default: undefined },
       version: { type: String, default: undefined },
       branchLabel: { type: String, default: undefined },
@@ -210,6 +212,7 @@ export const BocchiMisayosStage: DefineComponent<BocchiMisayosStageProps> =
           assets: props.assets,
           locale: props.locale,
           drawerTrigger: props.drawerTrigger,
+          pinOnHover: props.pinOnHover,
           brandTitle: props.brandTitle,
           version: props.version,
           branchLabel: props.branchLabel,
