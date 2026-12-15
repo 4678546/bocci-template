@@ -1,4 +1,4 @@
-# Integration & TypeScript API Reference (`v2.0.3`)
+# Integration & TypeScript API Reference (`v2.0.4`)
 
 **English** | [简体中文](./usage-integration.zh-CN.md) | [日本語](./usage-integration.ja-JP.md)
 
@@ -106,7 +106,17 @@ Also exports `BocchiMisayosStage`, `BocchiPoulsenStage`, `BocchiSplash`, `Bocchi
 - **Preview URL Query Parameters**:
   - `?scene=misayos|poulsen`, `?lang=en|zh-CN|ja-JP`, `?drawer=both|hover|click`, `?splash=0|1`, `?splashProgress=0.68`.
 
-## 6. Migrating from `v1.x` to `v2.0.0+`
+## 6. Responsive Mobile, Ultrawide Cutout-Safe Layout & Asset Preloading (`v2.0.4+`)
+
+- **Real Asset Preloading & Splash Ready Gate (`preloadBocchiAssets`, `getCachedBocchiImage`)**:
+  - By default (`preloadAssets: true` in `createBocchiSplash`), `SplashUI` loads and decodes all 6 upstream textures, waits for `document.fonts.ready` (with timeout fallback), and pre-bakes offscreen sticker/vinyl canvases while animating the progress bar.
+  - Clicking or pressing keys cannot skip `SplashUI` until loading reaches 100% and `TAP TO START` appears (`triggerFadeOut(true)` can still force-skip programmatically if needed).
+- **Mobile Portrait, Ultrawide & Notch/Cutout Safe-Area (`computeStageViewport`, `readSafeAreaInsets`)**:
+  - Reads CSS `env(safe-area-inset-*)` to keep interactive handles, drawer, and logos away from screen cutouts while keeping backgrounds full-bleed.
+  - Portrait (`aspect < 1.15`) switches `Misayos` and `Poulsen` to dedicated vertical magazine layouts; ultrawide mobile landscape (`aspect > 2.15`) centers a `2.1` safe-zone stage with native side-wing accents; compact screens scale the `Misayos` drawer for touch (`~220px` max in portrait).
+  - `demo/preview.html` uses `100dvh`, `viewport-fit=cover`, a single-row landscape dock, and a `×`/`☰` collapse toggle.
+
+## 7. Migrating from `v1.x` to `v2.0.0+`
 
 - Legacy CSS/DOM shells (`createSplashCurtain`, `createLoginStageController`, `createParallaxController`, `shell.css`, `login-stage.css`, `element-plus.css`, and `.vue` SFCs) were removed in `v2.0.0` in favor of 1:1 upstream Canvas 2D parity.
 - Replace `createSplashCurtain` / `createLoginStageController` with `createBocchiShowcase` (or `createBocchiSplash` + `createMisayosStage` / `createPoulsenStage`).

@@ -7,12 +7,18 @@ import {
   rgba
 } from '../animation/bezier'
 import { drawRoundedRectPath } from '../animation/geometry'
-import { createTintedImageCanvas, loadBocchiImage } from '../assets/loader'
+import {
+  createTintedImageCanvas,
+  getCachedBocchiImage,
+  loadBocchiImage,
+  preloadBocchiAssets
+} from '../assets/loader'
 import { getBocchiMessages, resolveBocchiLocale, type BocchiLocale } from '../i18n/messages'
 import {
   BOCCHI_FONT_DISPLAY,
   computeFrameMetrics,
   computeMainMenuLogoRect,
+  computeStageViewport,
   resolveBocchiAssets,
   type BocchiAssetPaths
 } from './types'
@@ -24,6 +30,7 @@ export interface BocchiSplashOptions {
   tapToStartText?: string
   durationMs?: number
   autoStart?: boolean
+  preloadAssets?: boolean
   onBeginFadeOut?: () => void
   onFinish?: () => void
 }
@@ -33,7 +40,7 @@ export interface BocchiSplashController {
   unmount(): void
   replay(): void
   setProgress(progress01: number): void
-  triggerFadeOut(): void
+  triggerFadeOut(force?: boolean): void
   setLocale(locale: BocchiLocale): void
 }
 
@@ -55,6 +62,7 @@ export function createBocchiSplash(options: BocchiSplashOptions = {}): BocchiSpl
   let tapText = options.tapToStartText ?? getBocchiMessages(activeLocale).splashTapToStart
   const durationMs = options.durationMs ?? 1350
   const autoStart = options.autoStart ?? true
+  const preloadEnabled = options.preloadAssets ?? true
 
   let canvas: HTMLCanvasElement | null = null
   let ctx: CanvasRenderingContext2D | null = null
@@ -70,6 +78,9 @@ export function createBocchiSplash(options: BocchiSplashOptions = {}): BocchiSpl
   let startMs = 0
   let externalProgress: number | null = null
   let currentProgress = 0
+  let targetLoadProgress = preloadEnabled ? 0 : 1
+  let assetsReady = !preloadEnabled
+  let preloadRunId = 0
   let waitingForInput = false
   let fadingOut = false
 
@@ -103,12 +114,16 @@ export function createBocchiSplash(options: BocchiSplashOptions = {}): BocchiSpl
 
   function onOKToFadeOut(now: number): void {
     waitingForInput = true
+    if (canvas) {
+      canvas.style.cursor = 'pointer'
+    }
     progressAnim = BezierAnimation.createFloat(0, 1, 500, BezierControlPoints.CUBIC_OUT).start(now)
     breathingText = new BreathingUtil(1000, 0.65, 1.0, now)
   }
 
-  function triggerFadeOut(): void {
+  function triggerFadeOut(force = false): void {
     if (!active || fadingOut) return
+    if (!waitingForInput && !force) return
     if (!waitingForInput) {
       currentProgress = 1
       onOKToFadeOut(performance.now())
@@ -123,12 +138,12 @@ export function createBocchiSplash(options: BocchiSplashOptions = {}): BocchiSpl
   }
 
   function handlePointerDown(): void {
-    if (!active) return
+    if (!active || !waitingForInput || fadingOut) return
     triggerFadeOut()
   }
 
   function handleKeyDown(e: KeyboardEvent): void {
-    if (!active) return
+    if (!active || !waitingForInput || fadingOut) return
     if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') {
       e.preventDefault()
       triggerFadeOut()
@@ -148,23 +163,29 @@ export function createBocchiSplash(options: BocchiSplashOptions = {}): BocchiSpl
 
     const W = metrics.scaledWidth
     const H = metrics.scaledHeight
-    const midX = W / 2
-    const midY = H / 2
-    const spacing = Math.min(W * 0.75, H) * 0.25 * 0.5
-    const fontHeight = 9.4
+    const vp = computeStageViewport(metrics)
+    const midX = vp.isPortrait ? W / 2 : vp.stageX + vp.stageW / 2
+    const midY = vp.isPortrait ? H / 2 : vp.stageY + vp.stageH / 2
+    const spacing = vp.isPortrait
+      ? Math.min(W * 0.28, H * 0.065)
+      : Math.min(vp.stageW * 0.75, vp.stageH) * 0.25 * 0.5
+    const fontHeight = vp.isPortrait ? 11 : 9.4
+    const tapFontPx = vp.isPortrait ? 11 : 7.5
 
-    const iLogoW = 94
+    const iLogoW = vp.isPortrait ? Math.min(W * 0.56, 136) : 94
     const iLogoH = iLogoW * 0.317
     const iLogoX = midX - iLogoW / 2
     const iLogoY = midY - fontHeight - spacing
-    const targetLogo = computeMainMenuLogoRect(W, H)
+    const targetLogo = computeMainMenuLogoRect(W, H, vp)
 
     if (externalProgress !== null) {
       currentProgress = clamp(externalProgress, 0, 1)
     } else if (!waitingForInput && !fadingOut) {
-      const ratio = clamp((now - startMs) / durationMs, 0, 1)
-      currentProgress = 1 - Math.pow(1 - ratio, 3)
-      if (ratio >= 1) {
+      const timeRatio = clamp((now - startMs) / Math.max(400, durationMs), 0, 1)
+      const easedTime = 1 - Math.pow(1 - timeRatio, 3)
+      const target = assetsReady ? easedTime : Math.min(targetLoadProgress * 0.96, easedTime)
+      currentProgress += (target - currentProgress) * 0.2
+      if (assetsReady && timeRatio >= 1 && currentProgress >= 0.992) {
         currentProgress = 1
         onOKToFadeOut(now)
       }
@@ -200,9 +221,10 @@ export function createBocchiSplash(options: BocchiSplashOptions = {}): BocchiSpl
     ctx.fillStyle = BRAND_BG
     ctx.fillRect(0, 0, W, H)
 
-    const posX = W * 0.2
+    const posX = vp.isPortrait ? W * 0.14 : vp.stageX + vp.stageW * 0.2
+    const barMaxW = vp.isPortrait ? W * 0.72 : vp.stageW * 0.6
     const posY = midY + spacing + fontHeight / 2
-    const barW = W * 0.6 * currentProgress
+    const barW = barMaxW * currentProgress
     const barFadeAlpha = 1 - (progressAnim ? progressAnim.getCurrentValue() : 0)
 
     const frameIndex = Math.floor(now / LOADING_FRAME_INTERVAL_MS) % LOADING_FRAMES
@@ -269,13 +291,13 @@ export function createBocchiSplash(options: BocchiSplashOptions = {}): BocchiSpl
       if (textAlpha > 0.004) {
         ctx.save()
         ctx.globalAlpha = globalAlpha
-        ctx.font = `400 7.5px ${BOCCHI_FONT_DISPLAY}`
+        ctx.font = `400 ${tapFontPx}px ${BOCCHI_FONT_DISPLAY}`
         ctx.textAlign = 'center'
         ctx.textBaseline = 'top'
         ctx.shadowColor = rgba(0xffffff, textAlpha * 0.9)
         ctx.shadowBlur = 10 * metrics.unitScale
         ctx.fillStyle = rgba(0xffffff, textAlpha)
-        ctx.fillText(tapText, midX, posY + 7.5 * 0.25)
+        ctx.fillText(tapText, midX, posY + tapFontPx * 0.25)
         ctx.restore()
       }
     }
@@ -320,7 +342,7 @@ export function createBocchiSplash(options: BocchiSplashOptions = {}): BocchiSpl
       canvas.style.width = '100%'
       canvas.style.height = '100%'
       canvas.style.zIndex = '40'
-      canvas.style.cursor = 'pointer'
+      canvas.style.cursor = 'wait'
       canvas.style.display = 'block'
       canvas.addEventListener('pointerdown', handlePointerDown)
       ctx = canvas.getContext('2d')
@@ -341,8 +363,56 @@ export function createBocchiSplash(options: BocchiSplashOptions = {}): BocchiSpl
     logoAnimation = null
     breathingText = null
     active = true
+    if (canvas) {
+      canvas.style.cursor = externalProgress !== null && externalProgress >= 1 ? 'pointer' : 'wait'
+    }
 
+    startPreload()
     rafId = requestAnimationFrame(renderFrame)
+  }
+
+  function startPreload(): void {
+    const cachedLogo = getCachedBocchiImage(assets.logo)
+    if (cachedLogo && !logoCanvas) {
+      logoCanvas = createTintedImageCanvas(cachedLogo, '#FFFFFF')
+    }
+    const cachedSprite = getCachedBocchiImage(assets.bocchiLoading)
+    if (cachedSprite && !spriteImg) {
+      spriteImg = cachedSprite
+    }
+
+    void loadBocchiImage(assets.logo).then((img) => {
+      if (img && !logoCanvas) logoCanvas = createTintedImageCanvas(img, '#FFFFFF')
+    })
+    void loadBocchiImage(assets.bocchiLoading).then((img) => {
+      if (img) spriteImg = img
+    })
+
+    if (!preloadEnabled || externalProgress !== null) {
+      assetsReady = true
+      targetLoadProgress = 1
+      return
+    }
+
+    assetsReady = false
+    targetLoadProgress = 0
+    const runId = ++preloadRunId
+    void preloadBocchiAssets(options.assets, {
+      onProgress: (info) => {
+        if (!mounted || runId !== preloadRunId) return
+        targetLoadProgress = info.progress
+      }
+    }).then((preloaded) => {
+      if (!mounted || runId !== preloadRunId) return
+      if (preloaded.canvases.logoWhiteCanvas) {
+        logoCanvas = preloaded.canvases.logoWhiteCanvas
+      }
+      if (preloaded.images.bocchiLoading) {
+        spriteImg = preloaded.images.bocchiLoading
+      }
+      targetLoadProgress = 1
+      assetsReady = true
+    })
   }
 
   function mount(): void {
@@ -351,15 +421,10 @@ export function createBocchiSplash(options: BocchiSplashOptions = {}): BocchiSpl
     window.addEventListener('keydown', handleKeyDown)
     window.addEventListener('resize', updateCanvasSize, { passive: true })
 
-    void loadBocchiImage(assets.logo).then((img) => {
-      if (img) logoCanvas = createTintedImageCanvas(img, '#FFFFFF')
-    })
-    void loadBocchiImage(assets.bocchiLoading).then((img) => {
-      spriteImg = img
-    })
-
     if (autoStart) {
       replay()
+    } else {
+      startPreload()
     }
   }
 
@@ -367,6 +432,7 @@ export function createBocchiSplash(options: BocchiSplashOptions = {}): BocchiSpl
     if (!mounted) return
     mounted = false
     active = false
+    preloadRunId += 1
     stopLoop()
     if (typeof window !== 'undefined') {
       window.removeEventListener('keydown', handleKeyDown)

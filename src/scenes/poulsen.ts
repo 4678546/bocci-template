@@ -1,12 +1,13 @@
 import { BezierAnimation, BezierControlPoints, clamp, lerp, rgba } from '../animation/bezier'
 import { calculateStartPosition } from '../animation/geometry'
-import { createTintedImageCanvas, loadBocchiImage } from '../assets/loader'
+import { createTintedImageCanvas, getCachedBocchiImage, loadBocchiImage } from '../assets/loader'
 import { getBocchiMessages, resolveBocchiLocale, type BocchiLocale } from '../i18n/messages'
 import {
   BOCCHI_FONT_DISPLAY,
   BOCCHI_FONT_JP,
   computeFrameMetrics,
   computeMainMenuLogoRect,
+  computeStageViewport,
   resolveBocchiAssets,
   type BocchiAssetPaths,
   type BocchiStageController,
@@ -92,6 +93,8 @@ export function createPoulsenStage(options: PoulsenStageOptions): BocchiStageCon
 
   let pointerX = -9999
   let pointerY = -9999
+  let activeStageX = 0
+  let activeStageY = 0
   const buttonBounds: PoulsenButtonBounds[] = buildLocalizedMenu().map((item) => ({
     item,
     x: 0,
@@ -255,8 +258,10 @@ export function createPoulsenStage(options: PoulsenStageOptions): BocchiStageCon
 
   function handlePointerDown(e: PointerEvent): void {
     handlePointerMove(e)
+    const localX = pointerX - activeStageX
+    const localY = pointerY - activeStageY
     for (const b of buttonBounds) {
-      if (pointerX >= b.x && pointerX <= b.x + b.w && pointerY >= b.y && pointerY <= b.y + b.h) {
+      if (localX >= b.x && localX <= b.x + b.w && localY >= b.y && localY <= b.y + b.h) {
         options.onAction?.(b.item.id, b.item)
         return
       }
@@ -265,9 +270,13 @@ export function createPoulsenStage(options: PoulsenStageOptions): BocchiStageCon
 
   function renderFrame(now: number): void {
     if (!ctx || !canvas) return
-    const W = metrics.scaledWidth
-    const H = metrics.scaledHeight
+    const vp = computeStageViewport(metrics)
+    const W = vp.isPortrait ? vp.fullW : vp.stageW
+    const H = vp.isPortrait ? vp.fullH : vp.stageH
+    const usableH = vp.isPortrait ? Math.max(320, vp.fullH - 84) : H
     const scale = metrics.dpr * metrics.unitScale
+    activeStageX = vp.isPortrait ? 0 : vp.stageX
+    activeStageY = vp.isPortrait ? 0 : vp.stageY
 
     const {
       firstName,
@@ -280,10 +289,11 @@ export function createPoulsenStage(options: PoulsenStageOptions): BocchiStageCon
       infoLine2
     } = resolvedTexts
 
-    const rect1Width = W * 0.412
+    const rect1Width = vp.isPortrait ? W * 0.44 : W * 0.412
     const rect1PosX = (W - rect1Width) / 2
     const rect3PosX = rect1PosX + rect1Width
-    const bgFontSize = ((H * 0.205) / 0.305) * 0.5 // 0.5x Skia font scale
+    const designH = vp.isPortrait ? Math.min(usableH * 0.58, W * 0.92) : H
+    const bgFontSize = ((designH * 0.205) / 0.305) * 0.5 // 0.5x Skia font scale
     const globalAlpha = clamp(alphaAnimation.getCurrentValue() / 255, 0, 1)
 
     ctx.setTransform(1, 0, 0, 1, 0, 0)
@@ -292,18 +302,25 @@ export function createPoulsenStage(options: PoulsenStageOptions): BocchiStageCon
     ctx.scale(scale, scale)
     ctx.globalAlpha = globalAlpha
 
-    // === 0. BgRectsComponent ===
+    // === 0. BgRectsComponent (full-bleed tri-band) ===
+    const band1X = activeStageX + rect1PosX
+    const band3X = activeStageX + rect3PosX
     ctx.fillStyle = '#FFFFFF'
-    ctx.fillRect(0, 0, W, H)
+    ctx.fillRect(0, 0, vp.fullW, vp.fullH)
     ctx.fillStyle = '#F567B4'
-    ctx.fillRect(rect1PosX, 0, rect1Width, H)
+    ctx.fillRect(band1X, 0, rect1Width, vp.fullH)
     ctx.fillStyle = '#F198D3'
-    ctx.fillRect(rect3PosX, 0, W - rect3PosX, H)
+    ctx.fillRect(band3X, 0, vp.fullW - band3X, vp.fullH)
+
+    ctx.save()
+    if (!vp.isPortrait) {
+      ctx.translate(vp.stageX, vp.stageY)
+    }
 
     // === 1. BgImageComponent ===
     const bgImgW = rect1Width * 0.644 * 2.74
     const bgImgH = bgImgW * 3.51
-    const bgImgFinalX = -(W * 0.188)
+    const bgImgFinalX = vp.isUltrawide ? -(W * 0.188) - vp.stageX * 0.55 : -(W * 0.188)
     const bgImgFinalY = -bgImgH / 30
     const bgImgStart = calculateStartPosition(bgImgFinalX, bgImgFinalY, bgImgW, bgImgH, W, H, ANIM_OFFSET)
     const bgT = bgLargeImageAnim.getCurrentValue()
@@ -318,10 +335,10 @@ export function createPoulsenStage(options: PoulsenStageOptions): BocchiStageCon
       ctx.drawImage(gotohImg, -bgImgW / 2, -bgImgH / 2, bgImgW, bgImgH)
       ctx.restore()
     }
-    const stripY = H * 0.586
-    const stripH = H * 0.086
+    const stripY = usableH * 0.586
+    const stripH = usableH * 0.086
     ctx.fillStyle = rgba(0xffffff, bgT)
-    ctx.fillRect(rect3PosX, stripY, W - rect3PosX, stripH)
+    ctx.fillRect(rect3PosX, stripY, vp.fullW - activeStageX - rect3PosX, stripH)
 
     // === 2. BigFirstNameComponent ("HITORI" left) ===
     const hitoriFontPx = bgFontSize * 0.552
@@ -493,8 +510,10 @@ export function createPoulsenStage(options: PoulsenStageOptions): BocchiStageCon
     ctx.font = `700 ${jpKanaPx}px ${BOCCHI_FONT_JP}`
     const jpKanaW = ctx.measureText(japaneseKana).width
 
-    const jpNameX = rect1PosX * 0.5 - jpNameW / 2
-    const jpNameY = H * 0.8 - jpNamePx / 2
+    const jpNameX = vp.isPortrait
+      ? Math.max(8, Math.min(rect1PosX - jpNameW - 6, rect1PosX * 0.5 - jpNameW / 2))
+      : rect1PosX * 0.5 - jpNameW / 2
+    const jpNameY = (vp.isPortrait ? usableH * 0.78 : H * 0.8) - jpNamePx / 2
     const jpKanaX = jpNameX + jpNameW * 0.07
     const jpKanaY = jpNameY - jpNamePx - jpKanaPx * 1.25
     const jpMinX = Math.min(jpNameX, jpKanaX)
@@ -524,7 +543,7 @@ export function createPoulsenStage(options: PoulsenStageOptions): BocchiStageCon
     ctx.restore()
 
     // === 8. AdditionInfoComponent ===
-    const infoH = H * 0.0322
+    const infoH = (vp.isPortrait ? usableH : H) * 0.0322
     const infoFontPx = (infoH / 0.8) * 0.5
     ctx.save()
     ctx.font = `900 ${infoFontPx}px ${BOCCHI_FONT_DISPLAY}`
@@ -532,8 +551,8 @@ export function createPoulsenStage(options: PoulsenStageOptions): BocchiStageCon
     ctx.textAlign = 'left'
     const febW = ctx.measureText(infoTitle).width
     const infoW = Math.max(W * 0.1076, febW)
-    const infoX = rect3PosX
-    const infoY = H * 0.734
+    const infoX = vp.isPortrait ? Math.min(rect3PosX, W - infoW - 8) : rect3PosX
+    const infoY = vp.isPortrait ? usableH * 0.715 : H * 0.734
     const infoStart = calculateStartPosition(infoX, infoY, infoW, infoH * 3, W, H, ANIM_OFFSET)
     const febT = febInfoGroupAnim.getCurrentValue()
     if (febT > 0.004) {
@@ -553,15 +572,20 @@ export function createPoulsenStage(options: PoulsenStageOptions): BocchiStageCon
     ctx.restore()
 
     // === 9. AliasTextComponent ===
-    const aliasPx = bgFontSize * 0.175
-    const quotePx = aliasPx * 0.9
+    const rawAliasPx = bgFontSize * 0.175
     ctx.save()
-    ctx.font = `700 ${aliasPx}px ${BOCCHI_FONT_JP}`
+    ctx.font = `700 ${rawAliasPx}px ${BOCCHI_FONT_JP}`
     ctx.textBaseline = 'top'
     ctx.textAlign = 'left'
+    const availAliasW = Math.max(40, W - rect3PosX - 16)
+    const rawAliasTotalW = ctx.measureText(aliasText).width * 0.88 + rawAliasPx * 1.9
+    const aliasFit = vp.isPortrait ? Math.min(1, availAliasW / Math.max(1, rawAliasTotalW)) : 1
+    const aliasPx = rawAliasPx * aliasFit
+    const quotePx = aliasPx * 0.9
+    ctx.font = `700 ${aliasPx}px ${BOCCHI_FONT_JP}`
     const aliasW = ctx.measureText(aliasText).width
     const aliasX = rect3PosX + 6 + quotePx * 0.55
-    const aliasY = Math.max(H * 0.506, rect4Y + rect4H + 6)
+    const aliasY = Math.max((vp.isPortrait ? usableH : H) * 0.506, rect4Y + rect4H + 6)
     const aliasMinY = aliasY - quotePx * 0.2
     const aliasStart = calculateStartPosition(
       aliasX,
@@ -592,10 +616,17 @@ export function createPoulsenStage(options: PoulsenStageOptions): BocchiStageCon
     ctx.restore()
 
     // === 10. MainTachieComponent ===
-    const mainW = rect1Width * 0.644
-    const mainH = mainW * 3.51
-    const mainX = rect1PosX + mainW / 2.5
-    const mainY = mainH <= H ? H - mainH : H * 0.05
+    const maxMainH = vp.isPortrait ? usableH * 0.82 : H
+    const rawMainW = rect1Width * 0.644
+    const rawMainH = rawMainW * 3.51
+    const mainH = Math.min(rawMainH, maxMainH)
+    const mainW = mainH / 3.51
+    const mainX = vp.isPortrait ? rect1PosX + (rect1Width - mainW) / 2 : rect1PosX + mainW / 2.5
+    const mainY = vp.isPortrait
+      ? usableH - mainH
+      : mainH <= H
+        ? H - mainH
+        : H * 0.05
     const mainStart = calculateStartPosition(mainX, mainY, mainW, mainH, W, H, ANIM_OFFSET)
     const mtT = mainGotohImageAnim.getCurrentValue()
     if (gotohImg && mtT > 0.004) {
@@ -618,8 +649,10 @@ export function createPoulsenStage(options: PoulsenStageOptions): BocchiStageCon
     const dotSpace = 5
     const gridW = cols * (2 * dotR) + (cols - 1) * dotSpace
     const gridH = rows * (2 * dotR) + (rows - 1) * dotSpace
-    const dotsX = W - gridW
-    const dotsY = H - gridH
+    const dotsX = vp.isUltrawide
+      ? vp.fullW - activeStageX - vp.safeArea.right - gridW - 8
+      : W - gridW
+    const dotsY = (vp.isPortrait ? usableH - 8 : H) - gridH
     const totalDotAlpha = clamp(
       dotAlpha1Anim.getCurrentValue() + dotAlpha2Anim.getCurrentValue() + dotAlpha3Anim.getCurrentValue(),
       0,
@@ -650,12 +683,14 @@ export function createPoulsenStage(options: PoulsenStageOptions): BocchiStageCon
     }
 
     // === 12. CirclesComponent ===
-    const cX = W * 0.03
+    const leftSafeOffset = vp.isUltrawide ? -vp.stageX + vp.safeArea.left : 0
+    const cStep = W * 0.03
+    const cX = leftSafeOffset + cStep
     const cY = H * 0.05
     const circles: Array<{ x: number; hex: number; anim: BezierAnimation<number> }> = [
       { x: cX, hex: 0xf24949, anim: circle1Anim },
-      { x: cX * 2, hex: 0xe5439b, anim: circle2Anim },
-      { x: cX * 3, hex: 0xff90c5, anim: circle3Anim }
+      { x: cX + cStep, hex: 0xe5439b, anim: circle2Anim },
+      { x: cX + cStep * 2, hex: 0xff90c5, anim: circle3Anim }
     ]
     for (const c of circles) {
       ctx.fillStyle = rgba(c.hex, c.anim.getCurrentValue() / 255)
@@ -664,21 +699,17 @@ export function createPoulsenStage(options: PoulsenStageOptions): BocchiStageCon
       ctx.fill()
     }
 
-    // === 13. LogoComponent ===
-    if (logoCanvas && now - stageStartMs >= logoDelayMs) {
-      const logoRect = computeMainMenuLogoRect(W, H)
-      ctx.drawImage(logoCanvas, logoRect.x, logoRect.y, logoRect.w, logoRect.h)
-    }
-
     // === 14. ButtonControl ===
-    const btnFontPx = bgFontSize * 0.221 * 0.3
+    const btnFontPx = vp.isPortrait ? Math.max(11, bgFontSize * 0.14) : bgFontSize * 0.221 * 0.3
     ctx.save()
     ctx.font = `400 ${btnFontPx}px ${BOCCHI_FONT_DISPLAY}`
     ctx.textBaseline = 'top'
     ctx.textAlign = 'left'
     let anyHovered = false
-    const baseX = W * 0.03 - 3.5
-    let curBtnY = H * 0.1
+    const baseX = leftSafeOffset + W * 0.03 - 3.5
+    let curBtnY = vp.isPortrait ? H * 0.088 : H * 0.1
+    const localX = pointerX - activeStageX
+    const localY = pointerY - activeStageY
     for (const b of buttonBounds) {
       const textW = ctx.measureText(b.item.label).width
       b.x = baseX
@@ -686,7 +717,7 @@ export function createPoulsenStage(options: PoulsenStageOptions): BocchiStageCon
       b.w = textW + 8
       b.h = btnFontPx * 1.4
       b.hovered =
-        pointerX >= b.x && pointerX <= b.x + b.w && pointerY >= b.y && pointerY <= b.y + b.h
+        localX >= b.x && localX <= b.x + b.w && localY >= b.y && localY <= b.y + b.h
       if (b.hovered) anyHovered = true
       ctx.fillStyle = b.hovered ? '#E95A9F' : '#000000'
       ctx.fillText(b.item.label, baseX, b.y)
@@ -694,6 +725,50 @@ export function createPoulsenStage(options: PoulsenStageOptions): BocchiStageCon
     }
     ctx.restore()
     canvas.style.cursor = anyHovered ? 'pointer' : 'default'
+
+    if (vp.isUltrawide && bgT > 0.01) {
+      // Left-wing editorial accent
+      const leftX = -vp.stageX + vp.safeArea.left + 14
+      const leftColors = [0xe95a9f, 0xf567b4, 0xff90c5]
+      for (let i = 0; i < leftColors.length; i++) {
+        ctx.fillStyle = rgba(leftColors[i], 0.45 * bgT)
+        ctx.fillRect(leftX + i * 9, H * 0.78, 5, 5)
+      }
+      ctx.save()
+      ctx.font = `700 7px ${BOCCHI_FONT_DISPLAY}`
+      ctx.textBaseline = 'top'
+      ctx.textAlign = 'left'
+      ctx.fillStyle = rgba(0xe95a9f, 0.34 * bgT)
+      ctx.fillText('STARRY // 0221', leftX, H * 0.815)
+      ctx.restore()
+
+      // Right-wing stepped magazine bars & vertical watermark
+      const rightEdge = vp.fullW - activeStageX - vp.safeArea.right - 12
+      const rightWingW = rightEdge - (W + 10)
+      if (rightWingW > 20) {
+        ctx.fillStyle = rgba(0xffffff, 0.16 * bgT)
+        ctx.fillRect(W + 12, H * 0.14, Math.min(44, rightWingW * 0.75), 5)
+        ctx.fillRect(W + 12, H * 0.175, Math.min(26, rightWingW * 0.45), 3)
+
+        ctx.save()
+        ctx.translate(rightEdge - 8, H * 0.42)
+        ctx.rotate(-Math.PI / 2)
+        ctx.font = `900 10px ${BOCCHI_FONT_DISPLAY}`
+        ctx.textAlign = 'center'
+        ctx.textBaseline = 'middle'
+        ctx.fillStyle = rgba(0xffffff, 0.16 * bgT)
+        ctx.fillText('HITORI GOTOH', 0, 0)
+        ctx.restore()
+      }
+    }
+
+    ctx.restore() // end stage viewport translation
+
+    // === 13. LogoComponent ===
+    if (logoCanvas && now - stageStartMs >= logoDelayMs) {
+      const logoRect = computeMainMenuLogoRect(vp.fullW, vp.fullH, vp)
+      ctx.drawImage(logoCanvas, logoRect.x, logoRect.y, logoRect.w, logoRect.h)
+    }
 
     ctx.restore()
   }
@@ -732,18 +807,38 @@ export function createPoulsenStage(options: PoulsenStageOptions): BocchiStageCon
       window.addEventListener('resize', resize, { passive: true })
     }
 
-    void loadBocchiImage(assets.gotoh).then((img) => {
-      gotohImg = img
-    })
-    void loadBocchiImage(assets.gotohImage1).then((img) => {
-      img1 = img
-    })
-    void loadBocchiImage(assets.gotohImage2).then((img) => {
-      img2 = img
-    })
-    void loadBocchiImage(assets.logo).then((img) => {
-      if (img) logoCanvas = createTintedImageCanvas(img, '#FFFFFF')
-    })
+    const cachedGotoh = getCachedBocchiImage(assets.gotoh)
+    if (cachedGotoh !== undefined) {
+      gotohImg = cachedGotoh
+    } else {
+      void loadBocchiImage(assets.gotoh).then((img) => {
+        gotohImg = img
+      })
+    }
+    const cachedImg1 = getCachedBocchiImage(assets.gotohImage1)
+    if (cachedImg1 !== undefined) {
+      img1 = cachedImg1
+    } else {
+      void loadBocchiImage(assets.gotohImage1).then((img) => {
+        img1 = img
+      })
+    }
+    const cachedImg2 = getCachedBocchiImage(assets.gotohImage2)
+    if (cachedImg2 !== undefined) {
+      img2 = cachedImg2
+    } else {
+      void loadBocchiImage(assets.gotohImage2).then((img) => {
+        img2 = img
+      })
+    }
+    const cachedLogo = getCachedBocchiImage(assets.logo)
+    if (cachedLogo) {
+      logoCanvas = createTintedImageCanvas(cachedLogo, '#FFFFFF')
+    } else if (cachedLogo === undefined) {
+      void loadBocchiImage(assets.logo).then((img) => {
+        if (img) logoCanvas = createTintedImageCanvas(img, '#FFFFFF')
+      })
+    }
 
     initAnimations(performance.now())
     rafId = requestAnimationFrame(tick)

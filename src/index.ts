@@ -48,9 +48,14 @@ export {
 
 export {
   loadBocchiImage,
+  getCachedBocchiImage,
+  preloadBocchiAssets,
   createTintedImageCanvas,
   createDilatedTintCanvas,
-  createVinylCanvas
+  createVinylCanvas,
+  type BocchiPreloadProgress,
+  type PreloadBocchiAssetsOptions,
+  type PreloadedBocchiAssets
 } from './assets/loader'
 
 export {
@@ -58,7 +63,9 @@ export {
   BOCCHI_FONT_SANS,
   BOCCHI_FONT_JP,
   resolveBocchiAssets,
+  readSafeAreaInsets,
   computeFrameMetrics,
+  computeStageViewport,
   computeMainMenuLogoRect,
   type BocchiSceneMode,
   type BocchiAssetPaths,
@@ -67,6 +74,8 @@ export {
   type MisayosIconItem,
   type PoulsenMenuItem,
   type BocchiFrameMetrics,
+  type BocchiSafeAreaInsets,
+  type BocchiStageViewport,
   type LogoRect,
   type BocchiStageController
 } from './scenes/types'

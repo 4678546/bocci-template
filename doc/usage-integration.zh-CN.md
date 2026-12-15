@@ -1,4 +1,4 @@
-# 多框架预接入与 TypeScript API 手册（`v2.0.3`）
+# 多框架预接入与 TypeScript API 手册（`v2.0.4`）
 
 [English](./usage-integration.en.md) | **简体中文** | [日本語](./usage-integration.ja-JP.md)
 
@@ -106,7 +106,17 @@ export function App() {
 - **预览页 URL 参数**：
   - 支持 `?scene=misayos|poulsen`、`?lang=en|zh-CN|ja-JP`、`?drawer=both|hover|click`、`?splash=0|1`、`?splashProgress=0.68`。
 
-## 6. 从 `v1.x` 升级至 `v2.0.0+`
+## 6. 移动端适配、超宽异形屏安全区与静态资源预加载（`v2.0.4+`）
+
+- **真实静态资源预加载与开屏就绪门禁（`preloadBocchiAssets`、`getCachedBocchiImage`）**：
+  - `createBocchiSplash` 默认开启 `preloadAssets: true`，会在开屏进度条动画期间并行加载并解码全部 6 张纹理、等待 Web 字体就绪（带超时兜底），同时完成离屏贴纸描边与黑胶唱片烘焙。
+  - 加载进度到达 100% 并出现 `TAP TO START / 点击任意处开始` 前，屏蔽一切点击或键盘跳过操作（如需代码强制跳过可调用 `triggerFadeOut(true)`）。
+- **竖屏、超宽横屏与异形屏安全区（`computeStageViewport`、`readSafeAreaInsets`）**：
+  - 自动读取 CSS `env(safe-area-inset-*)`，保证背景全铺无黑边，同时让抽屉、按钮与 Logo 避开屏幕挖孔/刘海。
+  - 竖屏（`aspect < 1.15`）自动切换为上下杂志构图；超宽手机横屏（`aspect > 2.15`）居中锁定 `2.1` 安全区并补全原生风格左右侧翼；窄屏自动放大 `Misayos` 抽屉提升触控体验。
+  - 预览页 `demo/preview.html` 已适配 `100dvh`、`viewport-fit=cover`、横屏单行底栏及 `×`/`☰` 一键折叠开关。
+
+## 7. 从 `v1.x` 升级至 `v2.0.0+`
 
 - `v2.0.0` 彻底移除了非上游风格的旧版暗色后台/登录页（`createSplashCurtain`、`createLoginStageController`、`createParallaxController`、`shell.css`、`login-stage.css`、`element-plus.css` 及 `.vue` SFC）。
 - 请统一迁移至 `createBocchiShowcase`（或组合使用 `createBocchiSplash` + `createMisayosStage` / `createPoulsenStage`）。

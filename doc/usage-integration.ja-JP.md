@@ -1,4 +1,4 @@
-# マルチフレームワーク統合＆API リファレンス（`v2.0.3`）
+# マルチフレームワーク統合＆API リファレンス（`v2.0.4`）
 
 [English](./usage-integration.en.md) | [简体中文](./usage-integration.zh-CN.md) | **日本語**
 
@@ -106,7 +106,17 @@ export function App() {
 - **プレビュー URL クエリパラメータ**：
   - `?scene=misayos|poulsen`、`?lang=en|zh-CN|ja-JP`、`?drawer=both|hover|click`、`?splash=0|1`、`?splashProgress=0.68` に対応。
 
-## 6. `v1.x` から `v2.0.0+` への移行
+## 6. モバイル最適化・超ワイド安全領域＆アセットプリロード（`v2.0.4+`）
+
+- **実アセットプリロードとスプラッシュ待機ゲート（`preloadBocchiAssets` / `getCachedBocchiImage`）**：
+  - `createBocchiSplash`（デフォルト `preloadAssets: true`）はローディングバー演出中に全 6 テクスチャの読込・デコード、`document.fonts.ready` 待機（タイムアウト付き）、およびオフスクリーン事前描画を並列実行します。
+  - 読込が 100% に達し `TAP TO START` が表示されるまでクリックやキー入力によるスキップを無効化します（プログラムからの強制遷移は `triggerFadeOut(true)` を使用）。
+- **縦画面・超ワイド＆ノッチ安全領域（`computeStageViewport` / `readSafeAreaInsets`）**：
+  - CSS `env(safe-area-inset-*)` を読み取り、背景を全面表示したまま操作 UI やドロワーをノッチ/パンチホール内側に配置します。
+  - 縦画面（`aspect < 1.15`）では専用マガジン構成に切り替え、超ワイド横画面（`aspect > 2.15`）では `2.1` 安全領域＋左右ウィング装飾を描画し、モバイル時は `Misayos` ドロワーをタッチ向けに拡大します。
+  - `demo/preview.html` は `100dvh`、`viewport-fit=cover`、横画面 1 行ドック、`×`/`☰` 折りたたみトグルに対応しています。
+
+## 7. `v1.x` から `v2.0.0+` への移行
 
 - `v2.0.0` では旧来のダッシュボード系 CSS・コントローラ（`createSplashCurtain`、`createLoginStageController`、`createParallaxController`、`shell.css`、`login-stage.css`、`element-plus.css`、`.vue` SFC）を削除し、上流 1:1 Canvas 2D エンジンに統一しました。
 - `createBocchiShowcase`（または `createBocchiSplash` + `createMisayosStage` / `createPoulsenStage`）へ置き換えてください。

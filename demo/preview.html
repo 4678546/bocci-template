@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Bocchi Misayos UI — 1:1 Upstream Stage Preview</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -18,7 +18,8 @@
     body {
       margin: 0;
       width: 100%;
-      height: 100%;
+      height: 100vh;
+      height: 100dvh;
       overflow: hidden;
       background: #1f1f1f;
       font-family: "Montserrat", "Noto Sans SC", "Noto Sans JP", -apple-system, BlinkMacSystemFont, sans-serif;
@@ -34,7 +35,7 @@
     .preview-dock {
       position: fixed;
       left: 16px;
-      bottom: 16px;
+      bottom: max(16px, env(safe-area-inset-bottom));
       z-index: 30;
       display: inline-flex;
       align-items: center;
@@ -62,6 +63,8 @@
       padding: 4px 10px;
       border-radius: 999px;
       cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
       transition: background-color 0.16s ease, color 0.16s ease;
     }
     .dock-btn:hover:not(.active) {
@@ -102,6 +105,82 @@
       transform: translateX(-50%) translateY(0);
     }
 
+    .preview-dock.collapsed {
+      left: 12px;
+      transform: none;
+      width: auto;
+      padding: 4px;
+      border-radius: 999px;
+      opacity: 0.72;
+    }
+    .preview-dock.collapsed > :not(#dockToggleBtn) {
+      display: none;
+    }
+
+    @media (max-width: 720px), (hover: none) {
+      .preview-dock {
+        left: 50%;
+        transform: translateX(-50%);
+        bottom: max(10px, env(safe-area-inset-bottom));
+        width: max-content;
+        max-width: calc(100vw - 16px);
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 4px;
+        padding: 6px 8px;
+        border-radius: 16px;
+        opacity: 0.92;
+        background: rgba(12, 8, 26, 0.82);
+      }
+      .preview-dock.collapsed {
+        left: 10px;
+        transform: none;
+        width: auto;
+        padding: 4px;
+        border-radius: 999px;
+        opacity: 0.72;
+      }
+      .dock-sep {
+        display: none;
+      }
+      .dock-btn {
+        min-height: 30px;
+        padding: 5px 10px;
+        font-size: 11px;
+      }
+      .action-toast {
+        bottom: auto;
+        top: max(12px, env(safe-area-inset-top));
+        transform: translateX(-50%) translateY(-10px);
+        max-width: calc(100vw - 24px);
+      }
+      .action-toast.visible {
+        transform: translateX(-50%) translateY(0);
+      }
+    }
+
+    @media (max-height: 500px) {
+      .preview-dock {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        justify-content: flex-start;
+        bottom: max(6px, env(safe-area-inset-bottom));
+        padding: 3px 6px;
+        gap: 3px;
+        border-radius: 999px;
+        opacity: 0.8;
+      }
+      .preview-dock::-webkit-scrollbar {
+        display: none;
+      }
+      .dock-btn {
+        min-height: 24px;
+        padding: 3px 8px;
+        font-size: 10.5px;
+      }
+    }
+
     /* File protocol fallback banner */
     .file-banner {
       position: fixed;
@@ -140,7 +219,7 @@
 <body>
   <div id="stageRoot"></div>
 
-  <div class="preview-dock" role="toolbar" aria-label="Bocchi Stage Controls">
+  <div id="previewDock" class="preview-dock" role="toolbar" aria-label="Bocchi Stage Controls">
     <button type="button" class="dock-btn" data-scene="misayos">Misayos</button>
     <button type="button" class="dock-btn" data-scene="poulsen">Poulsen</button>
     <span class="dock-sep" aria-hidden="true"></span>
@@ -150,6 +229,7 @@
     <span class="dock-sep" aria-hidden="true"></span>
     <button id="replaySplashBtn" type="button" class="dock-btn">Replay Splash</button>
     <button id="replayIntroBtn" type="button" class="dock-btn">Replay Intro</button>
+    <button id="dockToggleBtn" type="button" class="dock-btn" aria-expanded="true" title="Toggle Controls">×</button>
   </div>
 
   <div id="actionToast" class="action-toast" role="status" aria-live="polite"></div>
@@ -319,6 +399,14 @@
 
     replayIntroBtn.addEventListener('click', () => {
       showcase?.replayEntrance()
+    })
+
+    const previewDock = document.getElementById('previewDock')
+    const dockToggleBtn = document.getElementById('dockToggleBtn')
+    dockToggleBtn?.addEventListener('click', () => {
+      const collapsed = previewDock.classList.toggle('collapsed')
+      dockToggleBtn.setAttribute('aria-expanded', String(!collapsed))
+      dockToggleBtn.textContent = collapsed ? '☰' : '×'
     })
   </script>
 </body>

@@ -1,7 +1,20 @@
+import { resolveBocchiAssets, type BocchiAssetPaths } from "../scenes/types";
+
 const IMAGE_CACHE = new Map<string, Promise<HTMLImageElement | null>>();
+const SYNC_IMAGE_CACHE = new Map<string, HTMLImageElement | null>();
+const TINT_CACHE = new Map<string, HTMLCanvasElement>();
+const DILATE_CACHE = new Map<string, HTMLCanvasElement>();
+const VINYL_CACHE = new Map<string, HTMLCanvasElement>();
 
 /**
- * Load an image asynchronously with in-memory deduplication. Safe in SSR.
+ * Synchronously read a previously settled image from the in-memory cache (`undefined` if not yet loaded).
+ */
+export function getCachedBocchiImage(src: string): HTMLImageElement | null | undefined {
+  return SYNC_IMAGE_CACHE.get(src);
+}
+
+/**
+ * Load and decode an image asynchronously with in-memory deduplication. Safe in SSR.
  */
 export function loadBocchiImage(src: string): Promise<HTMLImageElement | null> {
   if (typeof Image === "undefined" || !src) {
@@ -16,8 +29,21 @@ export function loadBocchiImage(src: string): Promise<HTMLImageElement | null> {
       img.crossOrigin = "anonymous";
     }
     img.decoding = "async";
-    img.onload = () => resolve(img);
-    img.onerror = () => resolve(null);
+    img.onload = () => {
+      const done = () => {
+        SYNC_IMAGE_CACHE.set(src, img);
+        resolve(img);
+      };
+      if (typeof img.decode === "function") {
+        void img.decode().then(done, done);
+      } else {
+        done();
+      }
+    };
+    img.onerror = () => {
+      SYNC_IMAGE_CACHE.set(src, null);
+      resolve(null);
+    };
     img.src = src;
   });
 
@@ -40,6 +66,13 @@ export function createTintedImageCanvas(
   img: HTMLImageElement,
   tintColor: string,
 ): HTMLCanvasElement | null {
+  const srcKey = img.currentSrc || img.src || "";
+  const cacheKey = srcKey ? `${srcKey}::${tintColor}` : "";
+  if (cacheKey) {
+    const cached = TINT_CACHE.get(cacheKey);
+    if (cached) return cached;
+  }
+
   const w = img.naturalWidth || img.width;
   const h = img.naturalHeight || img.height;
   const canvas = createCanvas(w, h);
@@ -51,6 +84,9 @@ export function createTintedImageCanvas(
   ctx.globalCompositeOperation = "source-in";
   ctx.fillStyle = tintColor;
   ctx.fillRect(0, 0, w, h);
+  if (cacheKey) {
+    TINT_CACHE.set(cacheKey, canvas);
+  }
   return canvas;
 }
 
@@ -63,6 +99,13 @@ export function createDilatedTintCanvas(
   tintColor: string,
   dilatePx = 5,
 ): HTMLCanvasElement | null {
+  const srcKey = img.currentSrc || img.src || "";
+  const cacheKey = srcKey ? `${srcKey}::${tintColor}::${dilatePx}` : "";
+  if (cacheKey) {
+    const cached = DILATE_CACHE.get(cacheKey);
+    if (cached) return cached;
+  }
+
   const w = img.naturalWidth || img.width;
   const h = img.naturalHeight || img.height;
   const tinted = createTintedImageCanvas(img, tintColor);
@@ -90,6 +133,9 @@ export function createDilatedTintCanvas(
     ctx.drawImage(tinted, pad + dx, pad + dy, w, h);
   }
 
+  if (cacheKey) {
+    DILATE_CACHE.set(cacheKey, out);
+  }
   return out;
 }
 
@@ -100,6 +146,11 @@ export function createVinylCanvas(
   bocchiImg: HTMLImageElement | null,
   diameterPx = 512,
 ): HTMLCanvasElement | null {
+  const srcKey = bocchiImg ? bocchiImg.currentSrc || bocchiImg.src || "" : "none";
+  const cacheKey = `${srcKey}::${diameterPx}`;
+  const cached = VINYL_CACHE.get(cacheKey);
+  if (cached) return cached;
+
   const canvas = createCanvas(diameterPx, diameterPx);
   if (!canvas) return null;
   const ctx = canvas.getContext("2d");
@@ -213,5 +264,134 @@ export function createVinylCanvas(
   ctx.arc(cx, cy, albumArtRadius - innerBorderWidth / 2, 0, Math.PI * 2);
   ctx.stroke();
 
+  if (bocchiImg) {
+    VINYL_CACHE.set(cacheKey, canvas);
+  }
   return canvas;
+}
+
+export interface BocchiPreloadProgress {
+  loaded: number;
+  total: number;
+  progress: number;
+  stage: "images" | "fonts" | "bake" | "done";
+}
+
+export interface PreloadBocchiAssetsOptions {
+  imageTimeoutMs?: number;
+  fontTimeoutMs?: number;
+  onProgress?: (info: BocchiPreloadProgress) => void;
+}
+
+export interface PreloadedBocchiAssets {
+  images: {
+    logo: HTMLImageElement | null;
+    bocchiLoading: HTMLImageElement | null;
+    bocchi: HTMLImageElement | null;
+    gotoh: HTMLImageElement | null;
+    gotohImage1: HTMLImageElement | null;
+    gotohImage2: HTMLImageElement | null;
+  };
+  canvases: {
+    logoWhiteCanvas: HTMLCanvasElement | null;
+    bocchiOutlineCanvas: HTMLCanvasElement | null;
+    bocchiShadowCanvas: HTMLCanvasElement | null;
+    vinylCanvas: HTMLCanvasElement | null;
+  };
+}
+
+function withTimeout<T>(promise: Promise<T>, timeoutMs: number, fallback: T): Promise<T> {
+  if (timeoutMs <= 0) return promise;
+  return new Promise<T>((resolve) => {
+    let settled = false;
+    const timer = setTimeout(() => {
+      if (!settled) {
+        settled = true;
+        resolve(fallback);
+      }
+    }, timeoutMs);
+    promise.then(
+      (val) => {
+        if (!settled) {
+          settled = true;
+          clearTimeout(timer);
+          resolve(val);
+        }
+      },
+      () => {
+        if (!settled) {
+          settled = true;
+          clearTimeout(timer);
+          resolve(fallback);
+        }
+      },
+    );
+  });
+}
+
+/**
+ * Preload and decode all 6 textures, wait for web fonts (with timeout),
+ * and pre-bake offscreen canvases so stage transitions render with zero lag.
+ */
+export async function preloadBocchiAssets(
+  assets?: BocchiAssetPaths,
+  options?: PreloadBocchiAssetsOptions,
+): Promise<PreloadedBocchiAssets> {
+  const resolved = resolveBocchiAssets(assets);
+  const imageTimeoutMs = options?.imageTimeoutMs ?? 15000;
+  const fontTimeoutMs = options?.fontTimeoutMs ?? 2500;
+  const total = 8;
+  let loaded = 0;
+
+  const report = (stage: BocchiPreloadProgress["stage"]): void => {
+    options?.onProgress?.({
+      loaded,
+      total,
+      progress: Math.min(1, loaded / total),
+      stage,
+    });
+  };
+
+  const trackImage = (src: string): Promise<HTMLImageElement | null> =>
+    withTimeout(loadBocchiImage(src), imageTimeoutMs, null).then((img) => {
+      loaded += 1;
+      report("images");
+      return img;
+    });
+
+  const fontsReadyPromise =
+    typeof document !== "undefined" && document.fonts && document.fonts.ready
+      ? withTimeout(document.fonts.ready.then(() => undefined), fontTimeoutMs, undefined).then(() => {
+          loaded += 1;
+          report("fonts");
+        })
+      : Promise.resolve().then(() => {
+          loaded += 1;
+          report("fonts");
+        });
+
+  const [logo, bocchiLoading, bocchi, gotoh, gotohImage1, gotohImage2] = await Promise.all([
+    trackImage(resolved.logo),
+    trackImage(resolved.bocchiLoading),
+    trackImage(resolved.bocchi),
+    trackImage(resolved.gotoh),
+    trackImage(resolved.gotohImage1),
+    trackImage(resolved.gotohImage2),
+    fontsReadyPromise,
+  ]);
+
+  const logoWhiteCanvas = logo ? createTintedImageCanvas(logo, "#FFFFFF") : null;
+  const bocchiOutlineCanvas = bocchi ? createDilatedTintCanvas(bocchi, "#FFFFFF", 5) : null;
+  const bocchiShadowCanvas = bocchi
+    ? createDilatedTintCanvas(bocchi, "rgba(0, 0, 0, 0.25)", 5)
+    : null;
+  const vinylCanvas = bocchi ? createVinylCanvas(bocchi, 512) : null;
+
+  loaded = total;
+  report("done");
+
+  return {
+    images: { logo, bocchiLoading, bocchi, gotoh, gotohImage1, gotohImage2 },
+    canvases: { logoWhiteCanvas, bocchiOutlineCanvas, bocchiShadowCanvas, vinylCanvas },
+  };
 }

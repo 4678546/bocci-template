@@ -26,6 +26,7 @@ import {
   createDilatedTintCanvas,
   createTintedImageCanvas,
   createVinylCanvas,
+  getCachedBocchiImage,
   loadBocchiImage
 } from '../assets/loader'
 import {
@@ -33,6 +34,7 @@ import {
   BOCCHI_FONT_SANS,
   computeFrameMetrics,
   computeMainMenuLogoRect,
+  computeStageViewport,
   resolveBocchiAssets,
   type BocchiAssetPaths,
   type BocchiStageController,
@@ -362,11 +364,23 @@ export function createMisayosStage(options: MisayosStageOptions): BocchiStageCon
     }
   }
 
+  function getDrawerScale(): number {
+    const vp = computeStageViewport(metrics)
+    if (!vp.isCompact && !vp.isPortrait) return 1
+    const baseW = 95 * metrics.unitScale
+    const targetCssW = vp.isPortrait
+      ? Math.min(220, metrics.cssWidth * 0.62)
+      : Math.min(180, metrics.cssWidth * 0.34)
+    const maxByHeight = (metrics.cssHeight * 0.78) / (205 * metrics.unitScale)
+    return clamp(Math.max(1, Math.min(targetCssW / baseW, maxByHeight)), 1, 2.35)
+  }
+
   function updatePointerCoords(e: PointerEvent): void {
     if (!uiCanvas) return
     const rect = uiCanvas.getBoundingClientRect()
-    pointerX = (e.clientX - rect.left) / metrics.unitScale
-    pointerY = (e.clientY - rect.top) / metrics.unitScale
+    const dScale = getDrawerScale()
+    pointerX = (e.clientX - rect.left) / (metrics.unitScale * dScale)
+    pointerY = (e.clientY - rect.top) / (metrics.unitScale * dScale)
   }
 
   function handlePointerMove(e: PointerEvent): void {
@@ -443,14 +457,24 @@ export function createMisayosStage(options: MisayosStageOptions): BocchiStageCon
   function renderStage(now: number): void {
     if (!stageCtx || !stageCanvas) return
     const ctx = stageCtx
-    const W = metrics.scaledWidth
-    const H = metrics.scaledHeight
+    const vp = computeStageViewport(metrics)
+    const W = vp.isPortrait ? vp.fullW : vp.stageW
+    const H = vp.isPortrait ? vp.fullH : vp.stageH
+    const usableH = vp.isPortrait ? Math.max(320, vp.fullH - 84) : H
     const scale = metrics.dpr * metrics.unitScale
 
-    const block1Pos: Point2D = { x: W * 0.095, y: H * 0.4 }
-    const block1Size = Math.min(W * 0.2265625, H * 0.4027777777777778)
-    const block3Pos: Point2D = { x: W * 0.263125, y: H * 0.0972222222222222 }
-    const block3Size = Math.min(W * 0.4166666666666667, H * 0.7407407407407407)
+    const block1Pos: Point2D = vp.isPortrait
+      ? { x: W * 0.08, y: usableH * 0.64 }
+      : { x: W * 0.095, y: H * 0.4 }
+    const block1Size = vp.isPortrait
+      ? Math.min(W * 0.38, usableH * 0.24)
+      : Math.min(W * 0.2265625, H * 0.4027777777777778)
+    const block3Size = vp.isPortrait
+      ? Math.min(W * 0.64, usableH * 0.42)
+      : Math.min(W * 0.4166666666666667, H * 0.7407407407407407)
+    const block3Pos: Point2D = vp.isPortrait
+      ? { x: (W - block3Size) * 0.5, y: usableH * 0.12 }
+      : { x: W * 0.263125, y: H * 0.0972222222222222 }
 
     const globalAlpha = clamp(alphaAnimation.getCurrentValue() / 255, 0, 1)
 
@@ -460,19 +484,26 @@ export function createMisayosStage(options: MisayosStageOptions): BocchiStageCon
     ctx.scale(scale, scale)
     ctx.globalAlpha = globalAlpha
 
-    // === 0. BgRectsComponent ===
+    // === 0. BgRectsComponent (full-bleed gradient) ===
     const g1 = smallerRectAnim.getCurrentValue()
-    const bgGrad = ctx.createLinearGradient(W / 2, 0, W / 2, H)
+    const bgGrad = ctx.createLinearGradient(vp.fullW / 2, 0, vp.fullW / 2, vp.fullH)
     bgGrad.addColorStop(0, rgba(0x07021c, g1))
     bgGrad.addColorStop(1, rgba(0x492f49, g1))
     ctx.fillStyle = bgGrad
-    ctx.fillRect(0, 0, W, H)
+    ctx.fillRect(0, 0, vp.fullW, vp.fullH)
+
+    ctx.save()
+    if (!vp.isPortrait) {
+      ctx.translate(vp.stageX, vp.stageY)
+    }
 
     const curBlock1Size = lerp(g1, 0, block1Size)
     ctx.fillStyle = rgba(0xfc67a7, g1)
     ctx.fillRect(block1Pos.x, block1Pos.y, block1Size, curBlock1Size)
 
-    const topFlushY = Math.max(0, block1Size - curBlock1Size - 1)
+    const topFlushY = vp.isPortrait
+      ? Math.max(block1Pos.y - 28, block1Pos.y - curBlock1Size * 0.22)
+      : Math.max(0, block1Size - curBlock1Size - 1)
     if (block1Pos.y > topFlushY) {
       ctx.fillStyle = rgba(0xfb85ae, g1)
       ctx.fillRect(block1Pos.x, topFlushY, block1Size, block1Pos.y - topFlushY)
@@ -609,8 +640,12 @@ export function createMisayosStage(options: MisayosStageOptions): BocchiStageCon
     drawBlindsRect(
       ctx,
       {
-        x: W * 0.8,
-        y: H * 0.08,
+        x: vp.isPortrait
+          ? W - rect3Size * 8 - 16
+          : vp.isUltrawide
+            ? vp.fullW - vp.stageX - vp.safeArea.right - rect3Size * 8 - 20
+            : W * 0.8,
+        y: vp.isPortrait ? usableH * 0.04 : H * 0.08,
         w: rect3Size * 8,
         h: rect3Size
       },
@@ -634,15 +669,15 @@ export function createMisayosStage(options: MisayosStageOptions): BocchiStageCon
     const decT = decorateAnim.getCurrentValue()
     const blockT = mainTextBlockAnim.getCurrentValue()
 
-    const infoFontPx = 3.25 // 6.5 / 2
+    const infoFontPx = vp.isPortrait ? 4.4 : 3.25 // 6.5 / 2
     const infoSpacing = lerp(infoT, 0.5, -0.15) * 0.5
     const infoColor = rgba(0xffffff, infoT)
     ctx.save()
     ctx.font = `300 ${infoFontPx}px ${BOCCHI_FONT_SANS}`
     ctx.textBaseline = 'top'
     ctx.textAlign = 'left'
-    const bioX = block1Pos.x + block1Size * 0.15
-    const bioY0 = block1Size * 0.05 - infoFontPx * 0.25
+    const bioX = vp.isPortrait ? block1Pos.x + block1Size * 0.08 : block1Pos.x + block1Size * 0.15
+    const bioY0 = vp.isPortrait ? block1Pos.y - 22 : block1Size * 0.05 - infoFontPx * 0.25
     drawTrackedText(ctx, bioLines[0], bioX, bioY0, infoColor, infoSpacing)
     drawTrackedText(ctx, bioLines[1], bioX, bioY0 + infoFontPx + 1, infoColor, infoSpacing)
     drawTrackedText(ctx, bioLines[2], bioX, bioY0 + infoFontPx * 2 + 2, infoColor, infoSpacing)
@@ -650,13 +685,14 @@ export function createMisayosStage(options: MisayosStageOptions): BocchiStageCon
 
     // Horizontal white rule + solid white bar
     const line1EndX = lerp(lineT, block1Pos.x, W * 0.55)
-    const line2EndX = lerp(lineT, 0, block1Pos.x + block1Size * 0.735 + 4.5)
+    const line2StartX = vp.isUltrawide ? -vp.stageX : 0
+    const line2EndX = lerp(lineT, line2StartX, block1Pos.x + block1Size * 0.735 + 4.5)
     ctx.strokeStyle = rgba(0xffffff, 1)
     ctx.lineWidth = 0.5
     ctx.beginPath()
     ctx.moveTo(block1Pos.x, block1Pos.y)
     ctx.lineTo(line1EndX, block1Pos.y)
-    ctx.moveTo(0, block1Pos.y + 4.8)
+    ctx.moveTo(line2StartX, block1Pos.y + 4.8)
     ctx.lineTo(line2EndX, block1Pos.y + 4.8)
     ctx.stroke()
 
@@ -686,7 +722,7 @@ export function createMisayosStage(options: MisayosStageOptions): BocchiStageCon
     ctx.restore()
 
     // Hero Text Block ("BOCCHI" / "THE ROCK!" + "Gotoh Hitori" + "A reclusive girl")
-    const mainFontPx = 26.5 // 53 / 2
+    const mainFontPx = vp.isPortrait ? Math.min(24, W * 0.055) : 26.5 // 53 / 2
     const mainFontSpec = `900 ${mainFontPx}px ${BOCCHI_FONT_SANS}`
     const mainSpacing = -0.75
     const roundBoxFontPx = 6.5 // 13 / 2
@@ -767,10 +803,10 @@ export function createMisayosStage(options: MisayosStageOptions): BocchiStageCon
     ctx.restore()
 
     // === 3. MainTachieComponent & AlbumRenderer ===
-    const imgFinalH = H * 0.95
+    const imgFinalH = vp.isPortrait ? block3Size * 1.15 : H * 0.95
     const imgFinalW = imgFinalH * 1.035483870967742
-    const imgFinalX = block3Pos.x + block3Size * 0.1
-    const imgFinalY = H - imgFinalH
+    const imgFinalX = vp.isPortrait ? (W - imgFinalW) * 0.5 : block3Pos.x + block3Size * 0.1
+    const imgFinalY = vp.isPortrait ? block3Pos.y + block3Size - imgFinalH * 0.86 : H - imgFinalH
     const imgStart = calculateStartPosition(imgFinalX, imgFinalY, imgFinalW, imgFinalH, W, H, ANIM_OFFSET)
 
     const imgT = mainGotohImageAnim.getCurrentValue()
@@ -779,9 +815,13 @@ export function createMisayosStage(options: MisayosStageOptions): BocchiStageCon
     const curImgY = lerp(imgT, imgStart.y, imgFinalY)
 
     // Vinyl Record
-    const recX = W * 0.6
-    const recY = H * 0.18
-    const recSize = H * 0.65
+    const recSize = vp.isPortrait ? block3Size * 0.78 : H * 0.65
+    const recX = vp.isPortrait
+      ? Math.min(W - recSize - 10, block3Pos.x + block3Size * 0.44)
+      : W / Math.max(1, H) > 1.9
+        ? Math.min(W * 0.6, block3Pos.x + block3Size * 0.82)
+        : W * 0.6
+    const recY = vp.isPortrait ? block3Pos.y + block3Size * 0.14 : H * 0.18
     const recStart = calculateStartPosition(recX, recY, recSize, recSize, W, H, ANIM_OFFSET)
     const albT = albumAnim.getCurrentValue()
     const albAlpha = clamp(albumAlphaAnim.getCurrentValue(), 0, 1)
@@ -873,9 +913,87 @@ export function createMisayosStage(options: MisayosStageOptions): BocchiStageCon
 
     ctx.restore()
 
+    if (vp.isUltrawide) {
+      // Left-wing editorial watermark, coordinate hairline & bottom-left blinds
+      const leftZoneStart = -vp.stageX + vp.safeArea.left
+      const leftZoneW = vp.stageX - vp.safeArea.left
+      if (leftZoneW > 24 && g1 > 0.01) {
+        ctx.save()
+        ctx.translate(leftZoneStart + leftZoneW * 0.48, H * 0.52)
+        ctx.rotate(-Math.PI / 2)
+        ctx.font = `900 18px ${BOCCHI_FONT_SANS}`
+        ctx.textAlign = 'center'
+        ctx.textBaseline = 'middle'
+        ctx.fillStyle = rgba(0xffffff, 0.065 * g1)
+        ctx.fillText('KESSOKU BAND', 0, 0)
+        ctx.restore()
+      }
+      if (l2 > 0.01) {
+        const rx = leftZoneStart + 14
+        ctx.save()
+        ctx.strokeStyle = rgba(0xffffff, 0.2 * l2)
+        ctx.lineWidth = 0.5
+        ctx.beginPath()
+        ctx.moveTo(rx, H * 0.2)
+        ctx.lineTo(rx, H * 0.8)
+        ctx.stroke()
+        ctx.fillStyle = rgba(0xfc67a7, 0.48 * l2)
+        ctx.fillRect(rx - 1.5, H * 0.2, 3, 3)
+        ctx.fillStyle = rgba(0xffffff, 0.35 * l2)
+        ctx.fillRect(rx - 1.5, H * 0.5, 3, 3)
+        ctx.fillRect(rx - 1.5, H * 0.8, 3, 3)
+        ctx.restore()
+      }
+      if (bl > 0.01) {
+        drawBlindsRect(
+          ctx,
+          { x: leftZoneStart + 22, y: H * 0.84, w: 40, h: 6 },
+          2,
+          curSpacing,
+          48,
+          rgba(0xffffff, 0.35 * bl)
+        )
+      }
+
+      // Right-wing vinyl concentric halo arcs & coordinate ruler
+      if (albAlpha > 0.01) {
+        const vCx = curAlbX + curAlbSize / 2
+        const vCy = curAlbY + curAlbSize / 2
+        const rotRad = -(now / 110) * (Math.PI / 180)
+        ctx.save()
+        ctx.translate(vCx, vCy)
+        ctx.rotate(rotRad)
+        ctx.setLineDash([4, 5])
+        ctx.strokeStyle = rgba(0xffffff, 0.11 * albAlpha)
+        ctx.lineWidth = 0.75
+        ctx.beginPath()
+        ctx.arc(0, 0, curAlbSize * 0.58, 0, Math.PI * 2)
+        ctx.stroke()
+        ctx.beginPath()
+        ctx.arc(0, 0, curAlbSize * 0.66, 0, Math.PI * 2)
+        ctx.stroke()
+        ctx.restore()
+      }
+      if (l2 > 0.01) {
+        const rightLineX = vp.fullW - vp.stageX - vp.safeArea.right - 22
+        ctx.save()
+        ctx.strokeStyle = rgba(0xffffff, 0.22 * l2)
+        ctx.lineWidth = 0.5
+        ctx.beginPath()
+        ctx.moveTo(rightLineX, H * 0.22)
+        ctx.lineTo(rightLineX, H * 0.78)
+        ctx.stroke()
+        ctx.fillStyle = rgba(0xfc67a7, 0.45 * l2)
+        ctx.fillRect(rightLineX - 1.5, H * 0.22, 3, 3)
+        ctx.restore()
+      }
+    }
+
+    ctx.restore() // end stage viewport translation
+
     // === 4. LogoComponent ===
     if (logoCanvas && now - stageStartMs >= logoDelayMs) {
-      const logoRect = computeMainMenuLogoRect(W, H)
+      const logoRect = computeMainMenuLogoRect(vp.fullW, vp.fullH, vp)
       ctx.drawImage(logoCanvas, logoRect.x, logoRect.y, logoRect.w, logoRect.h)
     }
 
@@ -885,18 +1003,22 @@ export function createMisayosStage(options: MisayosStageOptions): BocchiStageCon
   function renderGui(now: number): void {
     if (!uiCtx || !uiCanvas || !stageCanvas) return
     const ctx = uiCtx
-    const W = metrics.scaledWidth
-    const H = metrics.scaledHeight
+    const vp = computeStageViewport(metrics)
+    const dScale = getDrawerScale()
+    const W = vp.fullW / dScale
+    const H = vp.fullH / dScale
     const scale = metrics.dpr * metrics.unitScale
 
-    const block3Size = Math.min(W * 0.4166666666666667, H * 0.7407407407407407)
+    const block3Size = Math.min(vp.stageW * 0.4166666666666667, vp.stageH * 0.7407407407407407)
+    const safeRightUi = vp.safeArea.right / dScale
+    const anchorRight = W - safeRightUi
     guiW = 95
-    guiH = block3Size * 0.85
+    guiH = dScale === 1 ? block3Size * 0.85 : clamp(H * 0.56, 170, 210)
     guiY = (H - guiH) / 2
 
     const fadeT = guiFadeInAnim.getCurrentValue()
     const expandT = expandAnim.getCurrentValue()
-    guiX = lerp(fadeT, W + 10, lerp(expandT, W - guiW / 10, W - guiW))
+    guiX = lerp(fadeT, W + 10, lerp(expandT, anchorRight - guiW / 10, anchorRight - guiW))
     arrowX = guiX
     arrowY = guiY + guiH / 2
 
@@ -973,15 +1095,18 @@ export function createMisayosStage(options: MisayosStageOptions): BocchiStageCon
     const scrimAlpha = (expandT * 125) / 255
     if (scrimAlpha > 0.002) {
       ctx.fillStyle = rgba(0x000000, scrimAlpha)
-      ctx.fillRect(0, 0, W, H)
+      ctx.fillRect(0, 0, vp.fullW, vp.fullH)
     }
 
-    // Drawer panel: 5px #FFFFFF left border + #F5F5F5 body
+    ctx.save()
+    ctx.scale(dScale, dScale)
+
+    // Drawer panel: 5px #FFFFFF left border + #F5F5F5 body (extends under right cutout if present)
     const borderW = 5
     ctx.fillStyle = '#FFFFFF'
     ctx.fillRect(guiX, guiY, borderW, guiH)
     ctx.fillStyle = '#F5F5F5'
-    ctx.fillRect(guiX + borderW, guiY, guiW - borderW, guiH)
+    ctx.fillRect(guiX + borderW, guiY, guiW - borderW + safeRightUi + 2, guiH)
 
     // ExpandArrowChild
     const arrowHalfH = guiH * 0.06
@@ -1106,6 +1231,7 @@ export function createMisayosStage(options: MisayosStageOptions): BocchiStageCon
       }
     }
 
+    ctx.restore() // end drawer scale
     ctx.restore()
   }
 
@@ -1167,17 +1293,29 @@ export function createMisayosStage(options: MisayosStageOptions): BocchiStageCon
       window.addEventListener('resize', resize, { passive: true })
     }
 
-    void loadBocchiImage(assets.bocchi).then((img) => {
+    const applyBocchiImg = (img: HTMLImageElement | null) => {
       bocchiImg = img
       if (img) {
         bocchiOutlineCanvas = createDilatedTintCanvas(img, '#FFFFFF', 5)
         bocchiShadowCanvas = createDilatedTintCanvas(img, 'rgba(0, 0, 0, 0.25)', 5)
         vinylCanvas = createVinylCanvas(img, 512)
       }
-    })
-    void loadBocchiImage(assets.logo).then((img) => {
-      if (img) logoCanvas = createTintedImageCanvas(img, '#FFFFFF')
-    })
+    }
+    const cachedBocchi = getCachedBocchiImage(assets.bocchi)
+    if (cachedBocchi !== undefined) {
+      applyBocchiImg(cachedBocchi)
+    } else {
+      void loadBocchiImage(assets.bocchi).then(applyBocchiImg)
+    }
+
+    const cachedLogo = getCachedBocchiImage(assets.logo)
+    if (cachedLogo) {
+      logoCanvas = createTintedImageCanvas(cachedLogo, '#FFFFFF')
+    } else if (cachedLogo === undefined) {
+      void loadBocchiImage(assets.logo).then((img) => {
+        if (img) logoCanvas = createTintedImageCanvas(img, '#FFFFFF')
+      })
+    }
 
     initAnimations(performance.now())
     rafId = requestAnimationFrame(tick)
