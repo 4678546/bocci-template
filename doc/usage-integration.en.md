@@ -1,4 +1,4 @@
-# Integration & TypeScript API Reference (`v2.0.2`)
+# Integration & TypeScript API Reference (`v2.0.3`)
 
 **English** | [简体中文](./usage-integration.zh-CN.md) | [日本語](./usage-integration.ja-JP.md)
 
@@ -100,8 +100,8 @@ Also exports `BocchiMisayosStage`, `BocchiPoulsenStage`, `BocchiSplash`, `Bocchi
 - **Trilingual UI with Main-Visual Protection (`en` / `zh-CN` / `ja-JP`)**:
   - Poster graphic typography (`BOCCHI / THE ROCK!`, `SOCIAL  PHOBIA`, `Gotoh Hitori`, `HITORI / GOTO`, `後藤 ひとり`, `ギターヒーロー`, `FEBRUARY 21`) stays 1:1 upstream by default across all locales. Explicit option overrides (such as `heroLines` or `firstName`) remain supported if customized.
   - Interactive UI switches live via `locale`, `showcase.setLocale(locale)` / `showcase.getLocale()`, `onLocaleChange`, and `autoCycleLocaleOnLangAction` (defaults to `true`, cycling `en -> zh-CN -> ja-JP` when clicking the Misayos drawer language icon). Exports `BOCCHI_LOCALE_LABELS` and `getNextBocchiLocale`.
-- **Dual Click + Hover Misayos Drawer (`drawerTrigger?: MisayosDrawerTrigger`)**:
-  - `'both'` (default): Hovering the right-edge arrow or drawer opens it and leaving closes it; clicking the arrow or folded edge pins it open (dot turns `#FC67A7`), and clicking the arrow again or clicking the dark scrim outside closes it immediately without hover re-open conflicts. Touch pointers automatically bypass hover.
+- **Dual Click + Hover Misayos Drawer (`drawerTrigger?: MisayosDrawerTrigger`, `pinOnHover?: boolean`)**:
+  - `'both'` (default): Hovering the right-edge arrow or drawer opens it and with `pinOnHover: true` (default since `v2.0.3`) pins it open immediately (dot turns `#FC67A7`); clicking the arrow or dark scrim outside closes it without hover re-open conflicts. Set `pinOnHover: false` to restore close-on-leave hover behavior. Touch pointers automatically bypass hover.
   - `'hover'` / `'click'`: Restricts the drawer to hover-only or click-only behavior.
 - **Preview URL Query Parameters**:
   - `?scene=misayos|poulsen`, `?lang=en|zh-CN|ja-JP`, `?drawer=both|hover|click`, `?splash=0|1`, `?splashProgress=0.68`.

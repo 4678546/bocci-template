@@ -1,4 +1,4 @@
-# マルチフレームワーク統合＆API リファレンス（`v2.0.2`）
+# マルチフレームワーク統合＆API リファレンス（`v2.0.3`）
 
 [English](./usage-integration.en.md) | [简体中文](./usage-integration.zh-CN.md) | **日本語**
 
@@ -100,8 +100,8 @@ export function App() {
 - **3 言語切替＆メインビジュアル保護（`en` / `zh-CN` / `ja-JP`）**：
   - `BOCCHI / THE ROCK!`、`SOCIAL  PHOBIA`、`Gotoh Hitori`、`HITORI / GOTO`、`後藤 ひとり`、`ギターヒーロー`、`FEBRUARY 21` などのポスター組版は、すべての言語で上流 1:1 のまま保護されます（必要に応じて `heroLines` や `firstName` 等のオプションで上書き可能）。
   - インタラクティブ UI は `locale`、`showcase.setLocale(locale)` / `showcase.getLocale()`、`onLocaleChange`、`autoCycleLocaleOnLangAction`（デフォルト `true`、Misayos ドロワーの言語アイコンクリックで `en → zh-CN → ja-JP` 循環）によりライブ切替できます。`BOCCHI_LOCALE_LABELS` と `getNextBocchiLocale` もエクスポートされています。
-- **Misayos 右側ドロワー両対応（`drawerTrigger?: MisayosDrawerTrigger`）**：
-  - `'both'`（デフォルト）：ホバーで開閉でき、矢印または折りたたみ縁のクリックでピン留め（中央ドットが `#FC67A7` ピンクに変化）します。再度矢印をクリックするかドロワー外の暗色オーバーレイをクリックすると、ホバー再展開と競合せず即座に閉じます。タッチポインター時は自動的にホバーを無効化します。
+- **Misayos 右側ドロワー両対応（`drawerTrigger?: MisayosDrawerTrigger`、`pinOnHover?: boolean`）**：
+  - `'both'`（デフォルト）：ホバーで開閉でき、`v2.0.3` 以降は `pinOnHover` がデフォルト `true` のため、ホバー展開と同時に自動でピン留め（中央ドットが `#FC67A7` ピンクに変化）されます。矢印またはドロワー外の暗色オーバーレイをクリックするとホバー再展開と競合せず即座に閉じます（`pinOnHover: false` でホバー解除時の自動閉じに戻せます）。タッチポインター時は自動的にホバーを無効化します。
   - `'hover'` / `'click'`：ホバー専用またはクリック専用に制限します。
 - **プレビュー URL クエリパラメータ**：
   - `?scene=misayos|poulsen`、`?lang=en|zh-CN|ja-JP`、`?drawer=both|hover|click`、`?splash=0|1`、`?splashProgress=0.68` に対応。

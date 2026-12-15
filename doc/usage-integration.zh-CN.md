@@ -1,4 +1,4 @@
-# 多框架预接入与 TypeScript API 手册（`v2.0.2`）
+# 多框架预接入与 TypeScript API 手册（`v2.0.3`）
 
 [English](./usage-integration.en.md) | **简体中文** | [日本語](./usage-integration.ja-JP.md)
 
@@ -100,8 +100,8 @@ export function App() {
 - **三语切换与主视觉保护（`en` / `zh-CN` / `ja-JP`）**：
   - 默认锁定海报级图形字排版（`BOCCHI / THE ROCK!`、`SOCIAL  PHOBIA`、`Gotoh Hitori`、`HITORI / GOTO`、`後藤 ひとり`、`ギターヒーロー`、`FEBRUARY 21`），保证各语言下主视觉与上游 1:1 一致；若业务需要自定义，仍可通过 `heroLines`、`firstName` 等选项显式覆盖。
   - 交互文案支持通过 `locale`、`showcase.setLocale(locale)` / `showcase.getLocale()`、`onLocaleChange` 及 `autoCycleLocaleOnLangAction`（默认 `true`，点击 Misayos 抽屉语言图标按 `en → zh-CN → ja-JP` 循环）实时切换，并导出 `BOCCHI_LOCALE_LABELS` 与 `getNextBocchiLocale`。
-- **Misayos 右侧抽屉双触发（`drawerTrigger?: MisayosDrawerTrigger`）**：
-  - `'both'`（默认）：鼠标悬停箭头或抽屉区自动展开、移出收起；点击箭头或收起白边固定打开（箭头圆点变为 `#FC67A7` 粉色），再次点击箭头或点击外部暗色遮罩可立即收起且不会误触 Hover 重开；触屏指针自动忽略 Hover。
+- **Misayos 右侧抽屉双触发（`drawerTrigger?: MisayosDrawerTrigger`、`pinOnHover?: boolean`）**：
+  - `'both'`（默认）：鼠标悬停箭头或抽屉区自动展开；自 `v2.0.3` 起 `pinOnHover` 默认为 `true`，悬停展开后即自动固定打开（箭头圆点变为 `#FC67A7` 粉色），点击箭头或外部暗色遮罩可立即收起且不会误触 Hover 重开（传入 `pinOnHover: false` 可恢复移出自动收起）；触屏指针自动忽略 Hover。
   - `'hover'` / `'click'`：限定仅悬停或仅点击触发。
 - **预览页 URL 参数**：
   - 支持 `?scene=misayos|poulsen`、`?lang=en|zh-CN|ja-JP`、`?drawer=both|hover|click`、`?splash=0|1`、`?splashProgress=0.68`。

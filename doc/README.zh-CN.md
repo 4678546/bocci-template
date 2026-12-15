@@ -1,4 +1,4 @@
-# Bocchi Misayos UI (`v2.0.2`)
+# Bocchi Misayos UI (`v2.0.3`)
 
 [English](../README.md) | **简体中文** | [日本語](./README.ja.md)
 
@@ -83,7 +83,7 @@ const showcase = createBocchiShowcase({
   locale: 'zh-CN', // 'en' | 'zh-CN' | 'ja-JP'
   showSplash: true,
   assets: { baseUrl: '/bocchi' },
-  misayosOptions: { drawerTrigger: 'both' }, // 'both' | 'hover' | 'click'
+  misayosOptions: { drawerTrigger: 'both', pinOnHover: true }, // 'both' | 'hover' | 'click'
   onAction: (id, item, scene) => console.log(scene, id, item)
 })
 showcase.mount()

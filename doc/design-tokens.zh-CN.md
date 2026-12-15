@@ -1,8 +1,8 @@
-# 设计令牌与上游色板规范（`v2.0.2`）
+# 设计令牌与上游色板规范（`v2.0.3`）
 
 [English](./design-tokens.en.md) | **简体中文** | [日本語](./design-tokens.ja-JP.md)
 
-`bocchi-misayos-ui@2.0.2` 的色板常量与 CSS 变量与上游仓库 **[`baier233/bocchi-template-1.21.5`](https://github.com/baier233/bocchi-template-1.21.5)** 保持 1:1 一致。
+`bocchi-misayos-ui@2.0.3` 的色板常量与 CSS 变量与上游仓库 **[`baier233/bocchi-template-1.21.5`](https://github.com/baier233/bocchi-template-1.21.5)** 保持 1:1 一致。
 
 ## 1. 上游场景精确色板（`BOCCHI_UPSTREAM_PALETTE`）
 
